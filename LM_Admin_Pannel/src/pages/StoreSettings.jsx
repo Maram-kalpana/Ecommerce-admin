@@ -2,8 +2,9 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Store, Shield, FileText, Phone } from "lucide-react";
-import { getStoreSettings, saveStoreSettings } from "@/utils/localStorage";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Store, Shield, FileText, Phone, Loader2, AlertCircle } from "lucide-react";
+import { getSettings, updateSettingsGroup } from "@/services/settingsService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,10 +17,48 @@ const storeSections = [
   { id: "contact", label: "Contact Page", icon: Phone },
 ];
 
+const emptyStore = {
+  storeName: "", email: "", phone: "", logoUrl: "", logoSize: 36,
+  address: "", privacyPolicy: "", termsContent: "", contactPage: "",
+  supportEmail: "", whatsapp: "", location: "", mapLocation: "",
+};
+
 export default function StoreSettings() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeSection, setActiveSection] = useState(() => searchParams.get("section") || "store-profile");
-  const [store, setStore] = useState(getStoreSettings());
+  const [activeSection, setActiveSection] = useState(
+    () => searchParams.get("section") || "store-profile"
+  );
+  const queryClient = useQueryClient();
+  const [store, setStore] = useState(emptyStore);
+
+  const { data: settings, isLoading, error } = useQuery({
+    queryKey: ["settings"],
+    queryFn: async () => {
+      const res = await getSettings();
+      return res.data?.settings || {};
+    },
+  });
+
+  // Map backend nested settings → flat store object once loaded
+  useEffect(() => {
+    if (!settings || Object.keys(settings).length === 0) return;
+    const s = settings;
+    setStore({
+      storeName: s.store?.storeName?.value ?? "",
+      email: s.store?.email?.value ?? "",
+      phone: s.store?.phone?.value ?? "",
+      logoUrl: s.store?.logoUrl?.value ?? "",
+      logoSize: s.store?.logoSize?.value ?? 36,
+      address: s.store?.address?.value ?? "",
+      privacyPolicy: s.privacy?.privacyPolicy?.value ?? "",
+      termsContent: s.terms?.termsContent?.value ?? "",
+      contactPage: s.contact?.contactPage?.value ?? "",
+      supportEmail: s.store?.supportEmail?.value ?? "",
+      whatsapp: s.store?.whatsapp?.value ?? "",
+      location: s.store?.location?.value ?? "",
+      mapLocation: s.store?.mapLocation?.value ?? "",
+    });
+  }, [settings]);
 
   useEffect(() => {
     const section = searchParams.get("section");
@@ -33,15 +72,55 @@ export default function StoreSettings() {
     setSearchParams({ section: id });
   };
 
+  const saveMutation = useMutation({
+    mutationFn: ({ group, data }) => updateSettingsGroup(group, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
+      toast.success("Settings saved successfully!");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || err.message || "Failed to save settings");
+    },
+  });
+
   const handleSaveStore = () => {
-    saveStoreSettings(store);
-    toast.success("Store settings saved!");
+    saveMutation.mutate({
+      group: "store",
+      data: {
+        storeName: store.storeName,
+        email: store.email,
+        phone: store.phone,
+        logoUrl: store.logoUrl,
+        logoSize: store.logoSize,
+        address: store.address,
+        supportEmail: store.supportEmail,
+        whatsapp: store.whatsapp,
+        location: store.location,
+        mapLocation: store.mapLocation,
+      },
+    });
   };
 
-  const handleSaveStoreContent = () => {
-    saveStoreSettings(store);
-    toast.success("Content saved successfully!");
+  const handleSaveContent = (group, data) => {
+    saveMutation.mutate({ group, data });
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3 text-muted-foreground">
+        <AlertCircle className="w-8 h-8 text-destructive" />
+        <p className="text-sm">Failed to load settings. Please try again.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-[1600px] mx-auto space-y-6">
@@ -103,7 +182,9 @@ export default function StoreSettings() {
                   <Label>Address</Label>
                   <Textarea value={store.address} onChange={(e) => setStore({ ...store, address: e.target.value })} rows={3} className="mt-1.5" />
                 </div>
-                <Button onClick={handleSaveStore}>Save Store Profile</Button>
+                <Button onClick={handleSaveStore} disabled={saveMutation.isPending}>
+                  {saveMutation.isPending ? "Saving..." : "Save Store Profile"}
+                </Button>
               </div>
             </>
           )}
@@ -118,7 +199,9 @@ export default function StoreSettings() {
                 rows={10}
                 className="mt-2"
               />
-              <Button className="mt-4" onClick={handleSaveStoreContent}>Save Privacy Policy</Button>
+              <Button className="mt-4" onClick={() => handleSaveContent("privacy", { privacyPolicy: store.privacyPolicy })} disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? "Saving..." : "Save Privacy Policy"}
+              </Button>
             </>
           )}
 
@@ -132,7 +215,9 @@ export default function StoreSettings() {
                 rows={10}
                 className="mt-2"
               />
-              <Button className="mt-4" onClick={handleSaveStoreContent}>Save Terms</Button>
+              <Button className="mt-4" onClick={() => handleSaveContent("terms", { termsContent: store.termsContent })} disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? "Saving..." : "Save Terms"}
+              </Button>
             </>
           )}
 
@@ -153,25 +238,26 @@ export default function StoreSettings() {
                   <Input value={store.whatsapp || ""} onChange={(e) => setStore({ ...store, whatsapp: e.target.value })} className="mt-1.5" />
                 </div>
                 <div>
-  <Label>Store Location</Label>
-  <Input
-    value={store.location || ""}
-    onChange={(e) => setStore({ ...store, location: e.target.value })}
-    placeholder="Example: Hyderabad, Telangana"
-    className="mt-1.5"
-  />
-</div>
-
-<div>
-  <Label>Map Location URL</Label>
-  <Input
-    value={store.mapLocation || ""}
-    onChange={(e) => setStore({ ...store, mapLocation: e.target.value })}
-    placeholder="Paste Google Maps link"
-    className="mt-1.5"
-  />
-</div>
-                <Button onClick={handleSaveStoreContent}>Save Contact Settings</Button>
+                  <Label>Store Location</Label>
+                  <Input
+                    value={store.location || ""}
+                    onChange={(e) => setStore({ ...store, location: e.target.value })}
+                    placeholder="Example: Hyderabad, Telangana"
+                    className="mt-1.5"
+                  />
+                </div>
+                <div>
+                  <Label>Map Location URL</Label>
+                  <Input
+                    value={store.mapLocation || ""}
+                    onChange={(e) => setStore({ ...store, mapLocation: e.target.value })}
+                    placeholder="Paste Google Maps link"
+                    className="mt-1.5"
+                  />
+                </div>
+                <Button onClick={handleSaveStore} disabled={saveMutation.isPending}>
+                  {saveMutation.isPending ? "Saving..." : "Save Contact Settings"}
+                </Button>
               </div>
             </>
           )}

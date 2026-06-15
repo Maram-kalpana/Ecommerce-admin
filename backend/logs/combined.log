@@ -1,0 +1,866 @@
+2026-06-15 12:10:52 [INFO]: MySQL database connected successfully 
+2026-06-15 12:10:52 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 12:10:52 [INFO]:   Environment: development 
+2026-06-15 12:10:52 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 12:10:52 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 12:14:36 [INFO]: MySQL database connected successfully 
+2026-06-15 12:14:37 [ERROR]: Database query error: Incorrect arguments to mysqld_stmt_execute Error: Incorrect arguments to mysqld_stmt_execute
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at seed (file:///C:/Users/Dell/Downloads/LM/LM/backend/seeds/seed.js:153:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 12:17:28 [INFO]: MySQL database connected successfully 
+2026-06-15 12:17:29 [ERROR]: Database query error: Cannot add or update a child row: a foreign key constraint fails (`lms`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL) Error: Cannot add or update a child row: a foreign key constraint fails (`lms`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL)
+    at query (file:///c:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at seed (file:///c:/Users/Dell/Downloads/LM/LM/backend/seeds/seed.js:153:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 12:18:20 [INFO]: MySQL database connected successfully 
+2026-06-15 12:21:31 [INFO]: MySQL database connected successfully 
+2026-06-15 12:24:57 [INFO]: MySQL database connected successfully 
+2026-06-15 12:24:57 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 12:24:57 [INFO]:   Environment: development 
+2026-06-15 12:24:57 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 12:24:57 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 12:25:58 [INFO]: GET /api/health 
+2026-06-15 12:26:12 [INFO]: GET / 
+2026-06-15 12:26:13 [INFO]: GET /api/nonexistent 
+2026-06-15 12:28:38 [INFO]: MySQL database connected successfully 
+2026-06-15 12:28:38 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 12:28:38 [INFO]:   Environment: development 
+2026-06-15 12:28:38 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 12:28:38 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 13:11:56 [INFO]: MySQL database connected successfully 
+2026-06-15 13:11:56 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 13:11:56 [INFO]:   Environment: development 
+2026-06-15 13:11:56 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 13:11:56 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 13:12:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:21 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:21 [INFO]: GET /api/settings 
+2026-06-15 13:12:21 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:21 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:21 [INFO]: GET /api/settings 
+2026-06-15 13:12:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:22 [INFO]: GET /api/settings 
+2026-06-15 13:12:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:22 [INFO]: GET /api/settings 
+2026-06-15 13:12:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:22 [INFO]: GET /api/settings 
+2026-06-15 13:12:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:23 [INFO]: GET /api/settings 
+2026-06-15 13:12:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:23 [INFO]: GET /api/settings 
+2026-06-15 13:12:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:23 [INFO]: GET /api/settings 
+2026-06-15 13:12:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:23 [INFO]: GET /api/settings 
+2026-06-15 13:12:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:23 [INFO]: GET /api/settings 
+2026-06-15 13:12:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:24 [INFO]: GET /api/settings 
+2026-06-15 13:12:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:24 [INFO]: GET /api/settings 
+2026-06-15 13:12:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:24 [INFO]: GET /api/settings 
+2026-06-15 13:12:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:24 [INFO]: GET /api/settings 
+2026-06-15 13:12:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:24 [INFO]: GET /api/settings 
+2026-06-15 13:12:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:24 [INFO]: GET /api/settings 
+2026-06-15 13:12:25 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:25 [INFO]: GET /api/settings 
+2026-06-15 13:12:25 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:25 [INFO]: GET /api/settings 
+2026-06-15 13:12:25 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:25 [INFO]: GET /api/settings 
+2026-06-15 13:12:25 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:25 [INFO]: GET /api/settings 
+2026-06-15 13:12:25 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:25 [INFO]: GET /api/settings 
+2026-06-15 13:12:26 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:26 [INFO]: GET /api/settings 
+2026-06-15 13:12:26 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:26 [INFO]: GET /api/settings 
+2026-06-15 13:12:26 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:26 [INFO]: GET /api/settings 
+2026-06-15 13:12:26 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:26 [INFO]: GET /api/settings 
+2026-06-15 13:12:26 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:26 [INFO]: GET /api/settings 
+2026-06-15 13:12:26 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:26 [INFO]: GET /api/settings 
+2026-06-15 13:12:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:27 [INFO]: GET /api/settings 
+2026-06-15 13:12:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:27 [INFO]: GET /api/settings 
+2026-06-15 13:12:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:27 [INFO]: GET /api/settings 
+2026-06-15 13:12:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:27 [INFO]: GET /api/settings 
+2026-06-15 13:12:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:27 [INFO]: GET /api/settings 
+2026-06-15 13:12:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:27 [INFO]: GET /api/settings 
+2026-06-15 13:12:28 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:28 [INFO]: GET /api/settings 
+2026-06-15 13:12:28 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:28 [INFO]: GET /api/settings 
+2026-06-15 13:12:28 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:28 [INFO]: GET /api/settings 
+2026-06-15 13:12:28 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:28 [INFO]: GET /api/settings 
+2026-06-15 13:12:28 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:28 [INFO]: GET /api/settings 
+2026-06-15 13:12:29 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:29 [INFO]: GET /api/settings 
+2026-06-15 13:12:29 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:29 [INFO]: GET /api/settings 
+2026-06-15 13:12:29 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:29 [INFO]: GET /api/settings 
+2026-06-15 13:12:29 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:29 [INFO]: GET /api/settings 
+2026-06-15 13:12:29 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:29 [INFO]: GET /api/settings 
+2026-06-15 13:12:29 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:29 [INFO]: GET /api/settings 
+2026-06-15 13:12:30 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:30 [INFO]: GET /api/settings 
+2026-06-15 13:12:30 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:30 [INFO]: GET /api/settings 
+2026-06-15 13:12:30 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:30 [INFO]: GET /api/settings 
+2026-06-15 13:12:30 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:30 [INFO]: GET /api/settings 
+2026-06-15 13:12:30 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:30 [INFO]: GET /api/settings 
+2026-06-15 13:12:31 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:31 [INFO]: GET /api/settings 
+2026-06-15 13:12:31 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:31 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:31 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:32 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:32 [INFO]: GET /api/settings 
+2026-06-15 13:12:32 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:32 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:32 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:34 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:34 [INFO]: GET /api/settings 
+2026-06-15 13:12:34 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:34 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:34 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:35 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:35 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:35 [INFO]: GET /api/settings 
+2026-06-15 13:12:35 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:35 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:36 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:36 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:36 [INFO]: GET /api/settings 
+2026-06-15 13:12:36 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:36 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:38 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:38 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:38 [INFO]: GET /api/settings 
+2026-06-15 13:12:38 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:38 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:42 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:12:42 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:12:42 [INFO]: GET /api/settings 
+2026-06-15 13:12:42 [INFO]: GET /api/auth/profile 
+2026-06-15 13:12:42 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:12:48 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:12:49 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:12:51 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:12:55 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:13:24 [INFO]: GET /api/settings 
+2026-06-15 13:13:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:13:24 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:13:25 [INFO]: GET /api/settings 
+2026-06-15 13:13:25 [INFO]: GET /api/auth/profile 
+2026-06-15 13:13:26 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:13:26 [INFO]: GET /api/products?limit=1000 
+2026-06-15 13:13:27 [INFO]: GET /api/products?limit=1000 
+2026-06-15 13:13:27 [INFO]: GET /api/settings 
+2026-06-15 13:13:27 [INFO]: GET /api/auth/profile 
+2026-06-15 13:13:28 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:13:29 [INFO]: GET /api/products?limit=1000 
+2026-06-15 13:13:31 [INFO]: GET /api/settings 
+2026-06-15 13:13:31 [INFO]: GET /api/auth/profile 
+2026-06-15 13:13:32 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:13:33 [INFO]: GET /api/products?limit=1000 
+2026-06-15 13:17:46 [INFO]: MySQL database connected successfully 
+2026-06-15 13:17:46 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 13:17:46 [INFO]:   Environment: development 
+2026-06-15 13:17:46 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 13:17:46 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 13:18:11 [INFO]: GET /api/settings 
+2026-06-15 13:18:11 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:11 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:18:11 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:18:12 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:18:12 [INFO]: GET /api/settings 
+2026-06-15 13:18:12 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:12 [INFO]: GET /api/settings 
+2026-06-15 13:18:12 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:12 [INFO]: GET /api/settings 
+2026-06-15 13:18:12 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:12 [INFO]: GET /api/settings 
+2026-06-15 13:18:12 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:13 [INFO]: GET /api/settings 
+2026-06-15 13:18:13 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:13 [INFO]: GET /api/settings 
+2026-06-15 13:18:13 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:13 [INFO]: GET /api/settings 
+2026-06-15 13:18:13 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:13 [INFO]: GET /api/settings 
+2026-06-15 13:18:13 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:13 [INFO]: GET /api/settings 
+2026-06-15 13:18:13 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:14 [INFO]: GET /api/settings 
+2026-06-15 13:18:14 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:14 [INFO]: GET /api/settings 
+2026-06-15 13:18:14 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:14 [INFO]: GET /api/settings 
+2026-06-15 13:18:14 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:14 [INFO]: GET /api/settings 
+2026-06-15 13:18:14 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:14 [INFO]: GET /api/settings 
+2026-06-15 13:18:14 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:15 [INFO]: GET /api/settings 
+2026-06-15 13:18:15 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:15 [INFO]: GET /api/settings 
+2026-06-15 13:18:15 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:15 [INFO]: GET /api/settings 
+2026-06-15 13:18:15 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:15 [INFO]: GET /api/settings 
+2026-06-15 13:18:15 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:15 [INFO]: GET /api/settings 
+2026-06-15 13:18:15 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:15 [INFO]: GET /api/settings 
+2026-06-15 13:18:15 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:18 [INFO]: GET /api/settings 
+2026-06-15 13:18:18 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:18 [INFO]: GET /api/settings 
+2026-06-15 13:18:18 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:18 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:18 [INFO]: GET /api/settings 
+2026-06-15 13:18:18 [INFO]: GET /api/settings 
+2026-06-15 13:18:18 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:18 [INFO]: GET /api/settings 
+2026-06-15 13:18:18 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:19 [INFO]: GET /api/settings 
+2026-06-15 13:18:19 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:19 [INFO]: GET /api/settings 
+2026-06-15 13:18:19 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:19 [INFO]: GET /api/settings 
+2026-06-15 13:18:19 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:19 [INFO]: GET /api/settings 
+2026-06-15 13:18:19 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:19 [INFO]: GET /api/settings 
+2026-06-15 13:18:19 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:20 [INFO]: GET /api/settings 
+2026-06-15 13:18:20 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:20 [INFO]: GET /api/settings 
+2026-06-15 13:18:20 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:20 [INFO]: GET /api/settings 
+2026-06-15 13:18:20 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:20 [INFO]: GET /api/settings 
+2026-06-15 13:18:20 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:20 [INFO]: GET /api/settings 
+2026-06-15 13:18:20 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:20 [INFO]: GET /api/settings 
+2026-06-15 13:18:20 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:21 [INFO]: GET /api/settings 
+2026-06-15 13:18:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:21 [INFO]: GET /api/settings 
+2026-06-15 13:18:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:21 [INFO]: GET /api/settings 
+2026-06-15 13:18:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:21 [INFO]: GET /api/settings 
+2026-06-15 13:18:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:21 [INFO]: GET /api/settings 
+2026-06-15 13:18:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:21 [INFO]: GET /api/settings 
+2026-06-15 13:18:21 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:22 [INFO]: GET /api/settings 
+2026-06-15 13:18:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:22 [INFO]: GET /api/settings 
+2026-06-15 13:18:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:22 [INFO]: GET /api/settings 
+2026-06-15 13:18:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:22 [INFO]: GET /api/settings 
+2026-06-15 13:18:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:22 [INFO]: GET /api/settings 
+2026-06-15 13:18:22 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:23 [INFO]: GET /api/settings 
+2026-06-15 13:18:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:23 [INFO]: GET /api/settings 
+2026-06-15 13:18:23 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:24 [INFO]: GET /api/settings 
+2026-06-15 13:18:24 [INFO]: GET /api/auth/profile 
+2026-06-15 13:18:27 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:18:27 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:18:27 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:18:28 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:18:28 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 13:18:28 [INFO]: GET /api/products?limit=100 
+2026-06-15 13:18:30 [INFO]: GET /api/products?limit=1000 
+2026-06-15 13:18:30 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:18:31 [INFO]: GET /api/products?limit=1000 
+2026-06-15 13:18:31 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:31:03 [INFO]: MySQL database connected successfully 
+2026-06-15 13:31:03 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 13:31:03 [INFO]:   Environment: development 
+2026-06-15 13:31:03 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 13:31:03 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 13:33:34 [INFO]: GET /api/auth/profile 
+2026-06-15 13:35:29 [INFO]: GET /api/settings 
+2026-06-15 13:36:24 [INFO]: POST /api/auth/login 
+2026-06-15 13:37:40 [INFO]: POST /api/auth/login 
+2026-06-15 13:37:41 [INFO]: GET /api/auth/profile 
+2026-06-15 13:37:41 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:37:41 [ERROR]: Dashboard stats error: Cannot read properties of undefined (reading 'total') TypeError: Cannot read properties of undefined (reading 'total')
+    at getDashboardStats (file:///c:/Users/Dell/Downloads/LM/LM/backend/src/controllers/dashboardController.js:45:37)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 13:37:41 [INFO]: GET /api/settings 
+2026-06-15 13:37:41 [INFO]: GET /api/products?page=1&limit=5 
+2026-06-15 13:37:41 [INFO]: GET /api/orders?page=1&limit=5 
+2026-06-15 13:37:41 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 13:42:09 [INFO]: MySQL database connected successfully 
+2026-06-15 13:42:09 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 13:42:09 [INFO]:   Environment: development 
+2026-06-15 13:42:09 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 13:42:09 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 13:42:41 [INFO]: POST /api/auth/login 
+2026-06-15 13:42:42 [INFO]: GET /api/dashboard/stats 
+2026-06-15 13:42:42 [INFO]: GET /api/auth/profile 
+2026-06-15 13:42:42 [INFO]: GET /api/settings 
+2026-06-15 13:42:42 [INFO]: GET /api/products?page=1&limit=5 
+2026-06-15 13:42:42 [INFO]: GET /api/orders?page=1&limit=5 
+2026-06-15 13:42:42 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:07:38 [INFO]: MySQL database connected successfully 
+2026-06-15 15:08:12 [INFO]: MySQL database connected successfully 
+2026-06-15 15:08:12 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 15:08:12 [INFO]:   Environment: development 
+2026-06-15 15:08:12 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 15:08:12 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 15:10:54 [INFO]: GET /api/settings 
+2026-06-15 15:10:55 [INFO]: GET /api/auth/profile 
+2026-06-15 15:10:55 [INFO]: GET /api/dashboard/stats 
+2026-06-15 15:10:55 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 15:10:55 [INFO]: GET /api/products?limit=100 
+2026-06-15 15:10:56 [INFO]: GET /api/settings 
+2026-06-15 15:10:56 [INFO]: GET /api/auth/profile 
+2026-06-15 15:10:56 [INFO]: GET /api/dashboard/stats 
+2026-06-15 15:10:56 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 15:10:56 [INFO]: GET /api/products?limit=100 
+2026-06-15 15:13:11 [INFO]: POST /api/auth/login 
+2026-06-15 15:13:12 [INFO]: GET /api/settings 
+2026-06-15 15:13:12 [INFO]: GET /api/auth/profile 
+2026-06-15 15:13:12 [INFO]: GET /api/dashboard/stats 
+2026-06-15 15:13:12 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 15:13:12 [INFO]: GET /api/products?limit=100 
+2026-06-15 15:13:29 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:13:33 [INFO]: GET /api/products?limit=1000 
+2026-06-15 15:14:03 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:14:24 [INFO]: PUT /api/categories/7 
+2026-06-15 15:14:24 [ERROR]: Database query error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:159:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:14:24 [ERROR]: Update category error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:159:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:14:33 [INFO]: PUT /api/categories/sub/23 
+2026-06-15 15:14:33 [ERROR]: Database query error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateSubCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:295:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:14:33 [ERROR]: Update sub category error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateSubCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:295:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:14:38 [INFO]: GET /api/orders 
+2026-06-15 15:14:50 [INFO]: GET /api/coupons 
+2026-06-15 15:14:54 [INFO]: GET /api/banners 
+2026-06-15 15:15:09 [INFO]: GET /api/settings 
+2026-06-15 15:30:21 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:30:48 [INFO]: POST /api/categories 
+2026-06-15 15:30:48 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:31:17 [INFO]: POST /api/categories/sub 
+2026-06-15 15:32:01 [INFO]: PUT /api/categories/sub/3 
+2026-06-15 15:32:01 [ERROR]: Database query error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateSubCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:295:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:32:01 [ERROR]: Update sub category error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateSubCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:295:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:32:43 [INFO]: DELETE /api/categories/sub/2 
+2026-06-15 15:32:43 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:34:03 [INFO]: GET /api/products?limit=1000 
+2026-06-15 15:34:10 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 15:34:14 [INFO]: GET /api/coupons 
+2026-06-15 15:34:15 [INFO]: GET /api/orders 
+2026-06-15 15:34:35 [INFO]: POST /api/coupons 
+2026-06-15 15:34:35 [ERROR]: Database query error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at createCoupon (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/couponController.js:52:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:34:35 [ERROR]: Create coupon error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at createCoupon (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/couponController.js:52:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-15 15:35:06 [INFO]: GET /api/settings 
+2026-06-15 15:35:22 [INFO]: PUT /api/settings/store 
+2026-06-15 15:35:22 [INFO]: GET /api/settings 
+2026-06-15 15:35:56 [INFO]: PUT /api/settings/privacy 
+2026-06-15 15:35:56 [INFO]: GET /api/settings 
+2026-06-15 15:36:25 [INFO]: PUT /api/settings/terms 
+2026-06-15 15:36:25 [INFO]: GET /api/settings 
+2026-06-15 15:36:50 [INFO]: PUT /api/settings/store 
+2026-06-15 15:36:51 [INFO]: GET /api/settings 
+2026-06-15 15:36:59 [INFO]: GET /api/auth/profile 
+2026-06-15 15:37:03 [INFO]: PUT /api/auth/profile 
+2026-06-15 15:37:03 [INFO]: GET /api/auth/profile 
+2026-06-15 15:37:08 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 15:37:08 [INFO]: GET /api/products?limit=100 
+2026-06-15 15:37:08 [INFO]: GET /api/dashboard/stats 
+2026-06-15 15:50:50 [INFO]: MySQL database connected successfully 
+2026-06-15 15:51:38 [INFO]: MySQL database connected successfully 
+2026-06-15 15:51:38 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 15:51:38 [INFO]:   Environment: development 
+2026-06-15 15:51:38 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 15:51:38 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 15:53:43 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 15:53:43 [INFO]: GET /api/products?limit=100 
+2026-06-15 15:53:43 [INFO]: GET /api/dashboard/stats 
+2026-06-15 15:53:43 [INFO]: GET /api/auth/profile 
+2026-06-15 15:53:49 [INFO]: MySQL database connected successfully 
+2026-06-15 15:54:50 [INFO]: MySQL database connected successfully 
+2026-06-15 15:55:16 [INFO]: MySQL database connected successfully 
+2026-06-15 15:55:16 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 15:55:16 [INFO]:   Environment: development 
+2026-06-15 15:55:16 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 15:55:16 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 16:12:38 [INFO]: GET /api/products?limit=100 
+2026-06-15 16:12:39 [INFO]: GET /api/dashboard/stats 
+2026-06-15 16:12:40 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 16:12:40 [INFO]: GET /api/products?limit=100 
+2026-06-15 16:12:40 [INFO]: GET /api/auth/profile 
+2026-06-15 16:12:40 [INFO]: GET /api/settings 
+2026-06-15 16:12:55 [INFO]: GET /api/auth/profile 
+2026-06-15 16:12:55 [INFO]: GET /api/settings 
+2026-06-15 16:12:55 [INFO]: GET /api/dashboard/stats 
+2026-06-15 16:12:55 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 16:12:55 [INFO]: GET /api/products?limit=100 
+2026-06-15 16:12:58 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 16:13:27 [INFO]: GET /api/products?limit=1000 
+2026-06-15 16:15:15 [INFO]: GET /api/products?limit=1000 
+2026-06-15 16:15:15 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 16:15:19 [INFO]: GET /api/banners 
+2026-06-15 16:16:28 [INFO]: GET /api/coupons 
+2026-06-15 16:21:14 [INFO]: POST /api/auth/login 
+2026-06-15 16:25:50 [INFO]: POST /api/auth/login 
+2026-06-15 16:25:51 [INFO]: GET /api/settings 
+2026-06-15 16:25:51 [INFO]: GET /api/auth/profile 
+2026-06-15 16:25:51 [INFO]: GET /api/dashboard/stats 
+2026-06-15 16:25:51 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 16:25:51 [INFO]: GET /api/products?limit=100 
+2026-06-15 16:26:07 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 17:28:13 [INFO]: GET /api/settings 
+2026-06-15 17:28:13 [INFO]: GET /api/auth/profile 
+2026-06-15 17:28:14 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 17:28:28 [INFO]: POST /api/auth/login 
+2026-06-15 17:28:29 [INFO]: GET /api/settings 
+2026-06-15 17:28:29 [INFO]: GET /api/auth/profile 
+2026-06-15 17:28:29 [INFO]: GET /api/dashboard/stats 
+2026-06-15 17:28:29 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 17:28:29 [INFO]: GET /api/products?limit=100 
+2026-06-15 17:49:05 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-15 17:49:05 [INFO]: GET /api/products?limit=100 
+2026-06-15 17:49:05 [INFO]: GET /api/dashboard/stats 
+2026-06-15 17:49:08 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 18:00:02 [INFO]: GET /api/health 
+2026-06-15 18:01:27 [INFO]: MySQL database connected successfully 
+2026-06-15 18:03:35 [INFO]: MySQL database connected successfully 
+2026-06-15 18:03:35 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 18:03:35 [INFO]:   Environment: development 
+2026-06-15 18:03:35 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 18:03:35 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 18:04:17 [INFO]: MySQL database connected successfully 
+2026-06-15 18:04:18 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 18:04:18 [INFO]:   Environment: development 
+2026-06-15 18:04:18 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 18:04:18 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 18:04:23 [INFO]: MySQL database connected successfully 
+2026-06-15 18:04:23 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 18:04:23 [INFO]:   Environment: development 
+2026-06-15 18:04:23 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 18:04:23 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 18:13:51 [INFO]: GET /api/products/1/seo 
+2026-06-15 18:15:27 [INFO]: MySQL database connected successfully 
+2026-06-15 18:15:54 [INFO]: MySQL database connected successfully 
+2026-06-15 18:15:54 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-15 18:15:54 [INFO]:   Environment: development 
+2026-06-15 18:15:54 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-15 18:15:54 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-15 18:16:35 [INFO]: GET /api/settings 
+2026-06-15 18:16:35 [INFO]: GET /api/categories/hierarchy 
+2026-06-15 18:16:35 [INFO]: GET /api/auth/profile 
+2026-06-15 18:17:28 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:28 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:28 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:28 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:28 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:29 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:29 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:29 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:29 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:29 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:32 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:17:33 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:00 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:00 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:00 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:00 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:00 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:01 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:01 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:01 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:01 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:01 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:04 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:19:05 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:25:52 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-15 18:27:07 [INFO]: GET /api/health 

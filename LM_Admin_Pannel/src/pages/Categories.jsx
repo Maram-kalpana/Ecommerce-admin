@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { Pencil, Trash2, Plus, ChevronRight, ChevronDown } from "lucide-react";
+import { Pencil, Trash2, Plus, ChevronRight, ChevronDown, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { getCategories, saveCategories, generateId } from "@/utils/localStorage";
-import { defaultCategories } from "@/data/defaultData";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getCategoryHierarchy, createCategory, createSubCategory, createChildCategory, updateCategory, updateSubCategory, updateChildCategory, deleteCategory, deleteSubCategory, deleteChildCategory } from "@/services/categoryService";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Categories() {
   const { type } = useParams();
   const activeTab = type || "main";
+  const queryClient = useQueryClient();
 
-  const [categories, setCategories] = useState([]);
   const [newName, setNewName] = useState("");
   const [selectedMain, setSelectedMain] = useState("");
   const [selectedSub, setSelectedSub] = useState("");
@@ -19,21 +19,80 @@ export default function Categories() {
   const [expandedMains, setExpandedMains] = useState({});
   const [expandedSubs, setExpandedSubs] = useState({});
 
-  const load = () => setCategories(getCategories() || defaultCategories);
+  const { data: categories = [], isLoading, error } = useQuery({
+    queryKey: ["category-hierarchy"],
+    queryFn: getCategoryHierarchy,
+  });
 
-  useEffect(() => { load(); }, []);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["category-hierarchy"] });
+
+  const addMainMutation = useMutation({
+    mutationFn: (name) => createCategory({ name }),
+    onSuccess: () => { invalidate(); toast.success("Main category added."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const addSubMutation = useMutation({
+    mutationFn: ({ mainId, name }) => createSubCategory({ main_category_id: mainId, name }),
+    onSuccess: () => { invalidate(); toast.success("Sub category added."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const addChildMutation = useMutation({
+    mutationFn: ({ subId, name }) => createChildCategory({ sub_category_id: subId, name }),
+    onSuccess: () => { invalidate(); toast.success("Child category added."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const deleteMainMutation = useMutation({
+    mutationFn: (id) => deleteCategory(id),
+    onSuccess: () => { invalidate(); toast.success("Category deleted."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const deleteSubMutation = useMutation({
+    mutationFn: (id) => deleteSubCategory(id),
+    onSuccess: () => { invalidate(); toast.success("Sub category deleted."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const deleteChildMutation = useMutation({
+    mutationFn: (id) => deleteChildCategory(id),
+    onSuccess: () => { invalidate(); toast.success("Child category deleted."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const updateMainMutation = useMutation({
+    mutationFn: ({ id, name }) => updateCategory(id, { name }),
+    onSuccess: () => { invalidate(); toast.success("Category updated."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const updateSubMutation = useMutation({
+    mutationFn: ({ id, name }) => updateSubCategory(id, { name }),
+    onSuccess: () => { invalidate(); toast.success("Sub category updated."); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const updateChildMutation = useMutation({
+    mutationFn: ({ id, name }) => updateChildCategory(id, { name }),
+    onSuccess: () => { invalidate(); toast.success("Child category updated."); },
+    onError: (err) => toast.error(err.message),
+  });
 
   useEffect(() => {
-    const mains = {};
-    const subs = {};
-    categories.forEach((main) => {
-      mains[main.id] = true;
-      main.subCategories?.forEach((sub) => {
-        subs[sub.id] = true;
+    if (categories.length > 0) {
+      const mains = {};
+      const subs = {};
+      categories.forEach((main) => {
+        mains[main.id] = true;
+        main.sub_categories?.forEach((sub) => {
+          subs[sub.id] = true;
+        });
       });
-    });
-    setExpandedMains(mains);
-    setExpandedSubs(subs);
+      setExpandedMains(mains);
+      setExpandedSubs(subs);
+    }
   }, [categories.length]);
 
   const toggleMain = (id) => {
@@ -44,97 +103,48 @@ export default function Categories() {
     setExpandedSubs((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const persist = (updated) => {
-    saveCategories(updated);
-    setCategories(updated);
-  };
-
-  const addMainCategory = () => {
+  const handleAddMain = () => {
     if (!newName.trim()) return toast.error("Enter category name.");
-    persist([...categories, { id: generateId(), name: newName.trim(), subCategories: [] }]);
+    addMainMutation.mutate(newName.trim());
     setNewName("");
-    toast.success("Main category added.");
   };
 
-  const addSubCategory = () => {
+  const handleAddSub = () => {
     if (!selectedMain || !newName.trim()) return toast.error("Select main category and enter name.");
-    const updated = categories.map((main) =>
-      main.id === selectedMain
-        ? { ...main, subCategories: [...(main.subCategories || []), { id: generateId(), name: newName.trim(), childCategories: [] }] }
-        : main
-    );
-    persist(updated);
+    addSubMutation.mutate({ mainId: selectedMain, name: newName.trim() });
     setNewName("");
     setExpandedMains((prev) => ({ ...prev, [selectedMain]: true }));
-    toast.success("Sub category added.");
   };
 
-  const addChildCategory = () => {
+  const handleAddChild = () => {
     if (!selectedMain || !selectedSub || !newName.trim()) return toast.error("Select categories and enter name.");
-    const updated = categories.map((main) =>
-      main.id === selectedMain
-        ? {
-            ...main,
-            subCategories: main.subCategories.map((sub) =>
-              sub.id === selectedSub
-                ? { ...sub, childCategories: [...(sub.childCategories || []), { id: generateId(), name: newName.trim() }] }
-                : sub
-            ),
-          }
-        : main
-    );
-    persist(updated);
+    addChildMutation.mutate({ subId: selectedSub, name: newName.trim() });
     setNewName("");
     setExpandedMains((prev) => ({ ...prev, [selectedMain]: true }));
     setExpandedSubs((prev) => ({ ...prev, [selectedSub]: true }));
-    toast.success("Child category added.");
   };
 
-  const deleteMain = (id) => {
+  const handleDeleteMain = (id) => {
     if (!window.confirm("Delete this main category and all sub/child categories?")) return;
-    persist(categories.filter((c) => c.id !== id));
-    toast.success("Category deleted.");
+    deleteMainMutation.mutate(id);
   };
 
-  const deleteSub = (mainId, subId) => {
+  const handleDeleteSub = (subId) => {
     if (!window.confirm("Delete this sub category?")) return;
-    persist(categories.map((m) =>
-      m.id === mainId ? { ...m, subCategories: m.subCategories.filter((s) => s.id !== subId) } : m
-    ));
-    toast.success("Sub category deleted.");
+    deleteSubMutation.mutate(subId);
   };
 
-  const deleteChild = (mainId, subId, childId) => {
+  const handleDeleteChild = (childId) => {
     if (!window.confirm("Delete this child category?")) return;
-    persist(categories.map((m) =>
-      m.id === mainId
-        ? { ...m, subCategories: m.subCategories.map((s) =>
-            s.id === subId ? { ...s, childCategories: s.childCategories.filter((c) => c.id !== childId) } : s
-          )}
-        : m
-    ));
-    toast.success("Child category deleted.");
+    deleteChildMutation.mutate(childId);
   };
 
-  const saveEdit = (level, mainId, subId, childId) => {
+  const handleSaveEdit = (level, mainId, subId, childId) => {
     if (!editName.trim()) return;
-    let updated = [...categories];
-    if (level === "main") {
-      updated = updated.map((m) => m.id === mainId ? { ...m, name: editName.trim() } : m);
-    } else if (level === "sub") {
-      updated = updated.map((m) => m.id === mainId
-        ? { ...m, subCategories: m.subCategories.map((s) => s.id === subId ? { ...s, name: editName.trim() } : s) }
-        : m);
-    } else {
-      updated = updated.map((m) => m.id === mainId
-        ? { ...m, subCategories: m.subCategories.map((s) => s.id === subId
-            ? { ...s, childCategories: s.childCategories.map((c) => c.id === childId ? { ...c, name: editName.trim() } : c) }
-            : s) }
-        : m);
-    }
-    persist(updated);
+    if (level === "main") updateMainMutation.mutate({ id: mainId, name: editName.trim() });
+    else if (level === "sub") updateSubMutation.mutate({ id: subId, name: editName.trim() });
+    else updateChildMutation.mutate({ id: childId, name: editName.trim() });
     setEditingId(null);
-    toast.success("Category updated.");
   };
 
   const inputClass = "h-10 px-3 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
@@ -145,8 +155,25 @@ export default function Categories() {
     child: "Child Categories",
   };
 
-  const hasSubs = (main) => main.subCategories?.length > 0;
-  const hasChildren = (sub) => sub.childCategories?.length > 0;
+  const hasSubs = (main) => main.sub_categories?.length > 0;
+  const hasChildren = (sub) => sub.child_categories?.length > 0;
+
+  if (isLoading) {
+    return (
+      <div className="p-6 max-w-[1000px] mx-auto flex items-center justify-center min-h-[300px]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 max-w-[1000px] mx-auto flex items-center justify-center min-h-[300px] gap-2 text-destructive">
+        <AlertCircle className="w-5 h-5" />
+        <span>Failed to load categories. Please try again.</span>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-[1000px] mx-auto space-y-6">
@@ -159,7 +186,7 @@ export default function Categories() {
         {activeTab === "main" && (
           <div className="flex gap-3">
             <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="New main category name" className={`flex-1 ${inputClass}`} />
-            <button onClick={addMainCategory} className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
+            <button onClick={handleAddMain} className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
               <Plus className="w-4 h-4" /> Add Main
             </button>
           </div>
@@ -172,7 +199,7 @@ export default function Categories() {
               {categories.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
             <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="New sub category name" className={`flex-1 min-w-[200px] ${inputClass}`} />
-            <button onClick={addSubCategory} className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
+            <button onClick={handleAddSub} className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
               <Plus className="w-4 h-4" /> Add Sub
             </button>
           </div>
@@ -186,12 +213,12 @@ export default function Categories() {
             </select>
             <select value={selectedSub} onChange={(e) => setSelectedSub(e.target.value)} className={inputClass} disabled={!selectedMain}>
               <option value="">Select sub category</option>
-              {categories.find((m) => m.id === selectedMain)?.subCategories?.map((s) => (
+              {categories.find((m) => String(m.id) === String(selectedMain))?.sub_categories?.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
             <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="New child category name" className={`flex-1 min-w-[200px] ${inputClass}`} />
-            <button onClick={addChildCategory} className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
+            <button onClick={handleAddChild} className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
               <Plus className="w-4 h-4" /> Add Child
             </button>
           </div>
@@ -222,21 +249,21 @@ export default function Categories() {
                   {editingId === main.id ? (
                     <div className="flex gap-2">
                       <input value={editName} onChange={(e) => setEditName(e.target.value)} className={`${inputClass} w-48`} />
-                      <button onClick={() => saveEdit("main", main.id)} className="text-xs text-primary font-medium">Save</button>
+                      <button onClick={() => handleSaveEdit("main", main.id)} className="text-xs text-primary font-medium">Save</button>
                     </div>
                   ) : (
                     <span className="font-semibold text-sm text-foreground">{main.name}</span>
                   )}
                   {hasSubs(main) && (
                     <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">
-                      {main.subCategories.length} sub
+                      {main.sub_categories.length} sub
                     </span>
                   )}
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => { setEditingId(main.id); setEditName(main.name); }} className="w-7 h-7 rounded flex items-center justify-center text-primary hover:bg-primary/10"><Pencil className="w-3.5 h-3.5" /></button>
                   {activeTab === "main" && (
-                    <button onClick={() => deleteMain(main.id)} className="w-7 h-7 rounded flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => handleDeleteMain(main.id)} className="w-7 h-7 rounded flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-3.5 h-3.5" /></button>
                   )}
                 </div>
               </div>
@@ -251,7 +278,7 @@ export default function Categories() {
                     className="overflow-hidden"
                   >
                     <div className="border-t border-border/50">
-                      {main.subCategories.map((sub) => (
+                      {main.sub_categories.map((sub) => (
                         <div key={sub.id}>
                           <div className="flex items-center justify-between pl-8 pr-3 py-2 border-b border-border/30 hover:bg-secondary/20 transition-colors">
                             <div className="flex items-center gap-2 min-w-0">
@@ -272,21 +299,21 @@ export default function Categories() {
                               {editingId === sub.id ? (
                                 <div className="flex gap-2">
                                   <input value={editName} onChange={(e) => setEditName(e.target.value)} className={`${inputClass} w-40`} />
-                                  <button onClick={() => saveEdit("sub", main.id, sub.id)} className="text-xs text-primary font-medium">Save</button>
+                                  <button onClick={() => handleSaveEdit("sub", main.id, sub.id)} className="text-xs text-primary font-medium">Save</button>
                                 </div>
                               ) : (
                                 <span className="text-sm font-medium text-muted-foreground">{sub.name}</span>
                               )}
                               {hasChildren(sub) && (
                                 <span className="text-[10px] text-muted-foreground">
-                                  ({sub.childCategories.length})
+                                  ({sub.child_categories.length})
                                 </span>
                               )}
                             </div>
                             <div className="flex gap-1 shrink-0">
                               <button onClick={() => { setEditingId(sub.id); setEditName(sub.name); }} className="w-7 h-7 rounded flex items-center justify-center text-primary hover:bg-primary/10"><Pencil className="w-3.5 h-3.5" /></button>
                               {activeTab === "sub" && (
-                                <button onClick={() => deleteSub(main.id, sub.id)} className="w-7 h-7 rounded flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-3.5 h-3.5" /></button>
+                                <button onClick={() => handleDeleteSub(sub.id)} className="w-7 h-7 rounded flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-3.5 h-3.5" /></button>
                               )}
                             </div>
                           </div>
@@ -300,20 +327,20 @@ export default function Categories() {
                                 transition={{ duration: 0.2 }}
                                 className="overflow-hidden"
                               >
-                                {sub.childCategories.map((child) => (
+                                {sub.child_categories.map((child) => (
                                   <div key={child.id} className="flex items-center justify-between pl-16 pr-3 py-1.5 border-b border-border/20 hover:bg-secondary/10 transition-colors">
                                     <span className="text-sm text-muted-foreground">
                                       {editingId === child.id ? (
                                         <div className="flex gap-2">
                                           <input value={editName} onChange={(e) => setEditName(e.target.value)} className={`${inputClass} w-36`} />
-                                          <button onClick={() => saveEdit("child", main.id, sub.id, child.id)} className="text-xs text-primary font-medium">Save</button>
+                                          <button onClick={() => handleSaveEdit("child", main.id, sub.id, child.id)} className="text-xs text-primary font-medium">Save</button>
                                         </div>
                                       ) : child.name}
                                     </span>
                                     <div className="flex gap-1 shrink-0">
                                       <button onClick={() => { setEditingId(child.id); setEditName(child.name); }} className="w-7 h-7 rounded flex items-center justify-center text-primary hover:bg-primary/10"><Pencil className="w-3.5 h-3.5" /></button>
                                       {activeTab === "child" && (
-                                        <button onClick={() => deleteChild(main.id, sub.id, child.id)} className="w-7 h-7 rounded flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        <button onClick={() => handleDeleteChild(child.id)} className="w-7 h-7 rounded flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-3.5 h-3.5" /></button>
                                       )}
                                     </div>
                                   </div>

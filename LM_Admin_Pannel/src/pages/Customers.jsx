@@ -1,13 +1,30 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, AlertCircle } from "lucide-react";
 import { DataTable } from "@/components/DataTable";
-import { getCustomers } from "@/utils/localStorage";
+import { getCustomers } from "@/services/customerService";
 
 export default function Customers() {
-  const [customers, setCustomers] = useState([]);
+  const { data: customers = [], isLoading, error } = useQuery({
+    queryKey: ["customers"],
+    queryFn: () => getCustomers().then((res) => res.data || []),
+  });
 
-  useEffect(() => {
-    setCustomers(getCustomers());
-  }, []);
+  if (isLoading) {
+    return (
+      <div className="p-6 max-w-[1600px] mx-auto flex items-center justify-center min-h-[300px]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 max-w-[1600px] mx-auto flex items-center justify-center min-h-[300px] gap-2 text-destructive">
+        <AlertCircle className="w-5 h-5" />
+        <span>Failed to load customers. Please try again.</span>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-[1600px] mx-auto space-y-6">
@@ -20,9 +37,12 @@ export default function Customers() {
         columns={[
           { key: "name", label: "Name" },
           { key: "email", label: "Email" },
-          { key: "phone", label: "Phone" },
-          { key: "orders", label: "Orders" },
-          { key: "totalSpent", label: "Total Spent", render: (r) => `₹${r.totalSpent?.toLocaleString()}` },
+          { key: "phone", label: "Phone", render: (r) => r.phone || "—" },
+          { key: "total_orders", label: "Orders", render: (r) => r.total_orders ?? r.totalOrders ?? 0 },
+          {
+            key: "total_spent", label: "Total Spent",
+            render: (r) => `₹${(r.total_spent ?? r.totalSpent ?? 0)?.toLocaleString()}`,
+          },
         ]}
         data={customers}
         searchPlaceholder="Search by name or email..."

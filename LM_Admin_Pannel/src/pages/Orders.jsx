@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, AlertCircle } from "lucide-react";
 import { DataTable } from "@/components/DataTable";
-import { getOrders } from "@/utils/localStorage";
+import { getOrders } from "@/services/orderService";
 
 export default function Orders() {
-  const [orders, setOrders] = useState([]);
-
-  useEffect(() => {
-    setOrders(getOrders());
-  }, []);
+  const { data: orders = [], isLoading, error } = useQuery({
+    queryKey: ["orders"],
+    queryFn: () => getOrders().then((res) => res.data || []),
+  });
 
   const statusBadge = (status) => {
     const colors = {
@@ -23,6 +23,23 @@ export default function Orders() {
       </span>
     );
   };
+
+  if (isLoading) {
+    return (
+      <div className="p-6 max-w-[1600px] mx-auto flex items-center justify-center min-h-[300px]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 max-w-[1600px] mx-auto flex items-center justify-center min-h-[300px] gap-2 text-destructive">
+        <AlertCircle className="w-5 h-5" />
+        <span>Failed to load orders. Please try again.</span>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-[1600px] mx-auto space-y-6">
@@ -45,11 +62,29 @@ export default function Orders() {
 
       <DataTable
         columns={[
-          { key: "orderId", label: "Order ID" },
-          { key: "customer", label: "Customer" },
-          { key: "product", label: "Product" },
-          { key: "amount", label: "Amount", render: (r) => `₹${r.amount?.toLocaleString()}` },
-          { key: "date", label: "Date" },
+          { key: "order_number", label: "Order ID" },
+          {
+            key: "customer_name", label: "Customer",
+            render: (r) => r.customer_name || r.customer?.name || "—",
+          },
+          {
+            key: "items", label: "Product",
+            render: (r) => {
+              const items = typeof r.items === "string" ? JSON.parse(r.items) : r.items;
+              return items?.[0]?.name || `Item(s)`;
+            },
+          },
+          {
+            key: "total_amount", label: "Amount",
+            render: (r) => `₹${(r.total_amount || r.totalAmount || 0)?.toLocaleString()}`,
+          },
+          {
+            key: "created_at", label: "Date",
+            render: (r) => {
+              const date = r.created_at || r.createdAt;
+              return date ? new Date(date).toLocaleDateString() : "—";
+            },
+          },
           { key: "status", label: "Status", render: (r) => statusBadge(r.status) },
         ]}
         data={orders}

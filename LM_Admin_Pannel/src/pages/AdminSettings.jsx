@@ -2,9 +2,10 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
-  User, Bell, Lock, Palette, Check, LogOut,
+  User, Palette, Lock, Check, LogOut, Loader2, AlertCircle,
 } from "lucide-react";
 import {
   useUICustomization,
@@ -13,41 +14,70 @@ import {
   borderRadiusPresets,
   navColorPresets,
 } from "@/contexts/UICustomizationContext";
-import {
-  getAdminProfile,
-  saveAdminProfile,
-  getStoreSettings,
-  saveStoreSettings,
-  getNotificationPrefs,
-  saveNotificationPrefs,
-  getSecuritySettings,
-  saveSecuritySettings,
-} from "@/utils/localStorage";
+import { getProfile, updateProfile, changePassword } from "@/services/authService";
+import { getSettings, updateSettingsGroup } from "@/services/settingsService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import { ToggleRow } from "@/pages/settings/ToggleRow";
 
 const adminSections = [
   { id: "profile", label: "Profile", icon: User },
   { id: "appearance", label: "Appearance", icon: Palette },
-  // { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: Lock },
 ];
 
 export default function AdminSettings() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeSection, setActiveSection] = useState(() => searchParams.get("section") || "profile");
+  const [activeSection, setActiveSection] = useState(
+    () => searchParams.get("section") || "profile"
+  );
   const { isDark, toggle } = useTheme();
   const ui = useUICustomization();
+  const queryClient = useQueryClient();
 
-  const [admin, setAdmin] = useState(getAdminProfile());
-  const [store, setStore] = useState(getStoreSettings());
-  // const [notifications, setNotifications] = useState(getNotificationPrefs());
-  const [security, setSecurity] = useState(getSecuritySettings());
+  const [admin, setAdmin] = useState({ name: "", email: "", phone: "" });
+  const [passwords, setPasswords] = useState({
+    currentPassword: "", newPassword: "", confirmPassword: "",
+  });
+
+  // Fetch admin profile
+  const { data: profileData, isLoading: profileLoading, error: profileError } = useQuery({
+    queryKey: ["adminProfile"],
+    queryFn: async () => {
+      const res = await getProfile();
+      return res.data || {};
+    },
+  });
+
+  // Fill admin form when profile loads
+  useEffect(() => {
+    if (profileData && Object.keys(profileData).length > 0) {
+      setAdmin({
+        name: profileData.name || profileData.username || "",
+        email: profileData.email || "",
+        phone: profileData.phone || "",
+      });
+    }
+  }, [profileData]);
+
+  // Fetch settings for logoSize
+  const { data: settingsData } = useQuery({
+    queryKey: ["settings"],
+    queryFn: async () => {
+      const res = await getSettings();
+      return res.data?.settings || {};
+    },
+  });
+
+  const [logoSize, setLogoSize] = useState(36);
+
+  useEffect(() => {
+    if (settingsData && settingsData.store?.logoSize?.value) {
+      setLogoSize(Number(settingsData.store.logoSize.value));
+    }
+  }, [settingsData]);
 
   useEffect(() => {
     const section = searchParams.get("section");
@@ -61,30 +91,85 @@ export default function AdminSettings() {
     setSearchParams({ section: id });
   };
 
+  // Profile mutation
+  const profileMutation = useMutation({
+    mutationFn: (data) => updateProfile(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["adminProfile"] });
+      toast.success("Admin profile saved!");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || err.message || "Failed to save profile");
+    },
+  });
+
   const handleSaveAdmin = () => {
-    saveAdminProfile(admin);
-    toast.success("Admin profile saved!");
+    profileMutation.mutate({
+      name: admin.name,
+      email: admin.email,
+      phone: admin.phone,
+    });
   };
 
-  const handleSaveStore = () => {
-    saveStoreSettings(store);
-    toast.success("Store settings saved!");
+  // Logo size mutation
+  const logoSizeMutation = useMutation({
+    mutationFn: (size) => updateSettingsGroup("store", { logoSize: size }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
+      toast.success("Logo size saved!");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || err.message || "Failed to save logo size");
+    },
+  });
+
+  const handleSaveLogoSize = () => {
+    logoSizeMutation.mutate(logoSize);
   };
 
-  const handleSaveNotifications = () => {
-    saveNotificationPrefs(notifications);
-    toast.success("Notification preferences saved!");
-  };
+  // Password mutation
+  const passwordMutation = useMutation({
+    mutationFn: (data) => changePassword(data),
+    onSuccess: () => {
+      setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      toast.success("Password changed successfully!");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || err.message || "Failed to change password");
+    },
+  });
 
   const handleSaveSecurity = () => {
-    saveSecuritySettings(security);
-    toast.success("Security settings saved!");
+    if (!passwords.currentPassword || !passwords.newPassword || !passwords.confirmPassword) {
+      toast.error("Please fill all password fields.");
+      return;
+    }
+    if (passwords.newPassword !== passwords.confirmPassword) {
+      toast.error("New passwords do not match.");
+      return;
+    }
+    if (passwords.newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+    passwordMutation.mutate({
+      currentPassword: passwords.currentPassword,
+      newPassword: passwords.newPassword,
+    });
   };
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to logout?")) {
-      navigate("/");
+  const handleLogout = async () => {
+    if (!window.confirm("Are you sure you want to logout?")) return;
+    try {
+      const { logout } = await import("@/services/authService");
+      await logout();
+    } catch (err) {
+      // Proceed even if API fails
     }
+    localStorage.removeItem("lm_admin_token");
+    localStorage.removeItem("lm_admin_user");
+    localStorage.removeItem("lm_admin_refresh_token");
+    navigate("/login");
   };
 
   return (
@@ -123,25 +208,37 @@ export default function AdminSettings() {
           {activeSection === "profile" && (
             <>
               <h2 className="font-heading font-semibold text-lg text-foreground">Admin Profile</h2>
-              <div className="space-y-4 max-w-lg">
-                {[
-                  { key: "name", label: "Full Name" },
-                  { key: "email", label: "Email", type: "email" },
-                  { key: "role", label: "Role" },
-                  { key: "phone", label: "Phone" },
-                ].map((field) => (
-                  <div key={field.key}>
-                    <Label>{field.label}</Label>
-                    <Input
-                      type={field.type || "text"}
-                      value={admin[field.key] || ""}
-                      onChange={(e) => setAdmin({ ...admin, [field.key]: e.target.value })}
-                      className="mt-1.5"
-                    />
-                  </div>
-                ))}
-                <Button onClick={handleSaveAdmin}>Save Profile</Button>
-              </div>
+              {profileLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                </div>
+              ) : profileError ? (
+                <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
+                  <AlertCircle className="w-6 h-6 text-destructive" />
+                  <p className="text-sm">Failed to load profile.</p>
+                </div>
+              ) : (
+                <div className="space-y-4 max-w-lg">
+                  {[
+                    { key: "name", label: "Full Name" },
+                    { key: "email", label: "Email", type: "email" },
+                    { key: "phone", label: "Phone" },
+                  ].map((field) => (
+                    <div key={field.key}>
+                      <Label>{field.label}</Label>
+                      <Input
+                        type={field.type || "text"}
+                        value={admin[field.key] || ""}
+                        onChange={(e) => setAdmin({ ...admin, [field.key]: e.target.value })}
+                        className="mt-1.5"
+                      />
+                    </div>
+                  ))}
+                  <Button onClick={handleSaveAdmin} disabled={profileMutation.isPending}>
+                    {profileMutation.isPending ? "Saving..." : "Save Profile"}
+                  </Button>
+                </div>
+              )}
             </>
           )}
 
@@ -266,68 +363,36 @@ export default function AdminSettings() {
 
                 <div>
                   <h3 className="text-sm font-semibold text-foreground mb-3">Logo Size</h3>
-                  <p className="text-xs text-muted-foreground mb-4">Adjust sidebar logo size ({store.logoSize || 36}px)</p>
+                  <p className="text-xs text-muted-foreground mb-4">Adjust sidebar logo size ({logoSize}px)</p>
                   <Slider
-                    value={[store.logoSize || 36]}
-                    onValueChange={([v]) => setStore({ ...store, logoSize: v })}
+                    value={[logoSize]}
+                    onValueChange={([v]) => setLogoSize(v)}
                     min={24}
                     max={64}
                     step={2}
                     className="max-w-md"
                   />
-                  <Button className="mt-4" onClick={handleSaveStore}>Save Logo Size</Button>
+                  <Button className="mt-4" onClick={handleSaveLogoSize} disabled={logoSizeMutation.isPending}>
+                    {logoSizeMutation.isPending ? "Saving..." : "Save Logo Size"}
+                  </Button>
                 </div>
               </div>
             </>
           )}
 
-          {/* {activeSection === "notifications" && (
-            <>
-              <h2 className="font-heading font-semibold text-lg text-foreground">Notifications</h2>
-              <div className="max-w-lg">
-                <ToggleRow label="Email notifications" checked={notifications.emailNotifications} onChange={(v) => setNotifications({ ...notifications, emailNotifications: v })} />
-                <ToggleRow label="Push notifications" checked={notifications.pushNotifications} onChange={(v) => setNotifications({ ...notifications, pushNotifications: v })} />
-                <ToggleRow label="Order updates" checked={notifications.orderUpdates} onChange={(v) => setNotifications({ ...notifications, orderUpdates: v })} />
-                <ToggleRow label="Low stock alerts" checked={notifications.lowStockAlerts} onChange={(v) => setNotifications({ ...notifications, lowStockAlerts: v })} />
-                <ToggleRow label="Review alerts" checked={notifications.reviewAlerts} onChange={(v) => setNotifications({ ...notifications, reviewAlerts: v })} />
-                <ToggleRow label="Weekly digest" checked={notifications.weeklyDigest} onChange={(v) => setNotifications({ ...notifications, weeklyDigest: v })} />
-                <Button className="mt-4" onClick={handleSaveNotifications}>Save Preferences</Button>
-              </div>
-            </>
-          )} */}
-
           {activeSection === "security" && (
             <>
               <h2 className="font-heading font-semibold text-lg text-foreground">Security</h2>
               <div className="max-w-lg space-y-4">
-                {/* <ToggleRow label="Two-factor authentication" description="Add an extra layer of security" checked={security.twoFactorEnabled} onChange={(v) => setSecurity({ ...security, twoFactorEnabled: v })} /> */}
-                {/* <ToggleRow label="Login alerts" description="Get notified of new sign-ins" checked={security.loginAlerts} onChange={(v) => setSecurity({ ...security, loginAlerts: v })} /> */}
-                {/* <div>
-                  <Label>Session timeout (minutes)</Label>
-                  <Input
-                    type="number"
-                    value={security.sessionTimeout}
-                    onChange={(e) => setSecurity({ ...security, sessionTimeout: Number(e.target.value) })}
-                    className="mt-1.5 max-w-[200px]"
-                  />
-                </div> */}
-                {/* <div>
-                  <Label>New Password</Label>
-                  <Input type="password" placeholder="Enter new password" className="mt-1.5" />
-                </div>
                 <div>
-                  <Label>Confirm Password</Label>
-                  <Input type="password" placeholder="Confirm new password" className="mt-1.5" />
-                </div> */}
-                 <div>
-                  <Label>Old Password</Label>
+                  <Label>Current Password</Label>
                   <Input
                     type="password"
-                    value={security.oldPassword || ""}
+                    value={passwords.currentPassword || ""}
                     onChange={(e) =>
-                      setSecurity({ ...security, oldPassword: e.target.value })
+                      setPasswords({ ...passwords, currentPassword: e.target.value })
                     }
-                    placeholder="Enter old password"
+                    placeholder="Enter current password"
                     className="mt-1.5"
                   />
                 </div>
@@ -336,9 +401,9 @@ export default function AdminSettings() {
                   <Label>New Password</Label>
                   <Input
                     type="password"
-                    value={security.newPassword || ""}
+                    value={passwords.newPassword || ""}
                     onChange={(e) =>
-                      setSecurity({ ...security, newPassword: e.target.value })
+                      setPasswords({ ...passwords, newPassword: e.target.value })
                     }
                     placeholder="Enter new password"
                     className="mt-1.5"
@@ -346,18 +411,20 @@ export default function AdminSettings() {
                 </div>
 
                 <div>
-                  <Label>Confirm Password</Label>
+                  <Label>Confirm New Password</Label>
                   <Input
                     type="password"
-                    value={security.confirmPassword || ""}
+                    value={passwords.confirmPassword || ""}
                     onChange={(e) =>
-                      setSecurity({ ...security, confirmPassword: e.target.value })
+                      setPasswords({ ...passwords, confirmPassword: e.target.value })
                     }
                     placeholder="Confirm new password"
                     className="mt-1.5"
                   />
                 </div>
-                <Button onClick={handleSaveSecurity}>Save Security Settings</Button>
+                <Button onClick={handleSaveSecurity} disabled={passwordMutation.isPending}>
+                  {passwordMutation.isPending ? "Saving..." : "Change Password"}
+                </Button>
 
                 <div className="pt-6 mt-6 border-t border-border">
                   <h3 className="text-sm font-semibold text-foreground mb-1">Logout</h3>

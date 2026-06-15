@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { UICustomizationProvider } from "@/contexts/UICustomizationContext";
 
 import { AppLayout } from "@/layout/AppLayout";
+import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import AddProduct from "@/pages/AddProduct";
 import ProductList from "@/pages/ProductList";
@@ -22,7 +23,15 @@ import AdminSettings from "@/pages/AdminSettings";
 import StoreSettings from "@/pages/StoreSettings";
 import NotFound from "@/pages/NotFound";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+      staleTime: 60000,
+    },
+  },
+});
 
 const App = () => {
   return (
@@ -34,9 +43,12 @@ const App = () => {
               <Toaster />
               <Sonner />
               <Routes>
+                <Route path="/login" element={<Login />} />
                 <Route element={<AppLayout />}>
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/products/add" element={<AddProduct />} />
+                  <Route path="/products/edit/:id" element={<AddProduct />} />
+                  <Route path="/products/:id/seo" element={<AddProduct />} />
                   <Route path="/products/list" element={<ProductList />} />
                   <Route path="/categories/:type" element={<Categories />} />
                   <Route path="/collections/:slug" element={<Collections />} />

@@ -1,13 +1,9 @@
-import { useState, useEffect } from "react";
-import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Trash2, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DataTable } from "@/components/DataTable";
-import {
-  getCoupons,
-  addCoupon,
-  updateCoupon,
-  deleteCoupon,
-} from "@/utils/localStorage";
+import { getCoupons, createCoupon, updateCoupon, deleteCoupon } from "@/services/couponService";
 
 const emptyForm = {
   code: "",
@@ -18,16 +14,36 @@ const emptyForm = {
 };
 
 export default function Offers() {
-  const [coupons, setCoupons] = useState([]);
+  const queryClient = useQueryClient();
+
+  const { data: coupons = [], isLoading, error } = useQuery({
+    queryKey: ["coupons"],
+    queryFn: () => getCoupons().then((res) => res.data || []),
+  });
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["coupons"] });
+
+  const addMutation = useMutation({
+    mutationFn: (data) => createCoupon(data),
+    onSuccess: () => { invalidate(); toast.success("Coupon added."); },
+    onError: (err) => toast.error(err.response?.data?.message || err.message),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => updateCoupon(id, data),
+    onSuccess: () => { invalidate(); toast.success("Coupon updated."); },
+    onError: (err) => toast.error(err.response?.data?.message || err.message),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteCoupon(id),
+    onSuccess: () => { invalidate(); toast.success("Coupon deleted."); },
+    onError: (err) => toast.error(err.response?.data?.message || err.message),
+  });
+
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null);
   const [openModal, setOpenModal] = useState(false);
-
-  const load = () => setCoupons(getCoupons());
-
-  useEffect(() => {
-    load();
-  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -36,24 +52,30 @@ export default function Offers() {
       return toast.error("Fill required fields.");
     }
 
+    const payload = {
+      code: form.code,
+      type: "percentage",
+      value: parseFloat(form.discount) || 0,
+      minimum_order_amount: 0,
+      maximum_discount: 0,
+      usage_limit: 0,
+      per_user_limit: 1,
+      start_date: form.startDate || null,
+      expiry_date: form.endDate || null,
+      status: form.status?.toLowerCase() || "active",
+      description: null,
+      is_for_new_customers: 0,
+    };
+
     if (editing) {
-      updateCoupon(editing, {
-        ...form,
-        discount: parseInt(form.discount),
-      });
+      updateMutation.mutate({ id: editing, data: payload });
       setEditing(null);
-      toast.success("Coupon updated.");
     } else {
-      addCoupon({
-        ...form,
-        discount: parseInt(form.discount),
-      });
-      toast.success("Coupon added.");
+      addMutation.mutate(payload);
     }
 
     setForm(emptyForm);
     setOpenModal(false);
-    load();
   };
 
   const handleAddClick = () => {
@@ -67,8 +89,8 @@ export default function Offers() {
     setForm({
       code: coupon.code || "",
       discount: coupon.discount || "",
-      startDate: coupon.startDate || "",
-      endDate: coupon.endDate || "",
+      startDate: coupon.start_date || coupon.startDate || "",
+      endDate: coupon.end_date || coupon.endDate || "",
       status: coupon.status || "Active",
     });
     setOpenModal(true);
@@ -76,9 +98,7 @@ export default function Offers() {
 
   const handleDelete = (id) => {
     if (window.confirm("Delete this coupon?")) {
-      deleteCoupon(id);
-      load();
-      toast.success("Coupon deleted.");
+      deleteMutation.mutate(id);
     }
   };
 
@@ -90,6 +110,22 @@ export default function Offers() {
 
   const inputClass =
     "h-10 px-3 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+
+  if (isLoading) {
+    return (
+      <div className="p-6 max-w-[1200px] mx-auto flex items-center justify-center min-h-[300px]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 max-w-[1200px] mx-auto flex items-center justify-center min-h-[300px] gap-2 text-destructive">
+        <span>Failed to load coupons. Please try again.</span>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
@@ -127,19 +163,19 @@ export default function Offers() {
             ),
           },
           {
-            key: "discount",
+            key: "value",
             label: "Discount",
-            render: (r) => `${r.discount}%`,
+            render: (r) => `${r.value}${r.type === 'percentage' ? '%' : ' flat'}`,
           },
-          { key: "startDate", label: "Start Date" },
-          { key: "endDate", label: "End Date" },
+          { key: "start_date", label: "Start Date", render: (r) => r.start_date ? new Date(r.start_date).toLocaleDateString() : "—" },
+          { key: "expiry_date", label: "End Date", render: (r) => r.expiry_date ? new Date(r.expiry_date).toLocaleDateString() : "—" },
           {
             key: "status",
             label: "Status",
             render: (r) => (
               <span
                 className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                  r.status === "Active"
+                  r.status === "active" || r.status === "Active"
                     ? "bg-green-100 text-green-700"
                     : "bg-gray-100 text-gray-600"
                 }`}
@@ -175,7 +211,7 @@ export default function Offers() {
         itemLabel="coupons"
       />
 
-      {/* Middle Popup Form */}
+      {/* Modal Popup */}
       {openModal && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center px-4">
           <div
@@ -201,7 +237,6 @@ export default function Offers() {
             <form
               onSubmit={handleSubmit}
               className="p-6 space-y-4"
-              // className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               <div>
                 <label className="text-sm font-medium block mb-1">
@@ -280,7 +315,6 @@ export default function Offers() {
                 />
               </div>
 
-              {/* <div className="flex items-end gap-2"> */}
               <div className="flex justify-end gap-2 pt-4">
                 <button
                   type="submit"
@@ -307,121 +341,3 @@ export default function Offers() {
     </div>
   );
 }
-
-// import { useState, useEffect } from "react";
-// import { Pencil, Trash2, Plus } from "lucide-react";
-// import { toast } from "sonner";
-// import { DataTable } from "@/components/DataTable";
-// import { getCoupons, addCoupon, updateCoupon, deleteCoupon } from "@/utils/localStorage";
-
-// const emptyForm = { code: "", discount: "", startDate: "", endDate: "", status: "Active" };
-
-// export default function Offers() {
-//   const [coupons, setCoupons] = useState([]);
-//   const [form, setForm] = useState(emptyForm);
-//   const [editing, setEditing] = useState(null);
-
-//   const load = () => setCoupons(getCoupons());
-
-//   useEffect(() => { load(); }, []);
-
-//   const handleSubmit = (e) => {
-//     e.preventDefault();
-//     if (!form.code || !form.discount) return toast.error("Fill required fields.");
-//     if (editing) {
-//       updateCoupon(editing, { ...form, discount: parseInt(form.discount) });
-//       setEditing(null);
-//       toast.success("Coupon updated.");
-//     } else {
-//       addCoupon({ ...form, discount: parseInt(form.discount) });
-//       toast.success("Coupon added.");
-//     }
-//     setForm(emptyForm);
-//     load();
-//   };
-
-//   const handleEdit = (coupon) => {
-//     setEditing(coupon.id);
-//     setForm({ code: coupon.code, discount: coupon.discount, startDate: coupon.startDate, endDate: coupon.endDate, status: coupon.status });
-//   };
-
-//   const handleDelete = (id) => {
-//     if (window.confirm("Delete this coupon?")) {
-//       deleteCoupon(id);
-//       load();
-//       toast.success("Coupon deleted.");
-//     }
-//   };
-
-//   const inputClass = "h-10 px-3 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
-
-//   return (
-//     <div className="p-6 max-w-[1000px] mx-auto space-y-6">
-//       <div>
-//         <h1 className="text-2xl font-heading font-bold text-foreground">Offers / Coupons</h1>
-//         <p className="text-sm text-muted-foreground mt-1">Create and manage discount coupons</p>
-//       </div>
-
-//       <form onSubmit={handleSubmit} className="bg-card rounded-xl border border-border p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-//         <div>
-//           <label className="text-sm font-medium block mb-1">Coupon Code *</label>
-//           <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} className={`w-full ${inputClass}`} placeholder="LMFEST20" />
-//         </div>
-//         <div>
-//           <label className="text-sm font-medium block mb-1">Discount % *</label>
-//           <input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} className={`w-full ${inputClass}`} placeholder="20" />
-//         </div>
-//         <div>
-//           <label className="text-sm font-medium block mb-1">Status</label>
-//           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={`w-full ${inputClass}`}>
-//             <option value="Active">Active</option>
-//             <option value="Inactive">Inactive</option>
-//             <option value="Expired">Expired</option>
-//           </select>
-//         </div>
-//         <div>
-//           <label className="text-sm font-medium block mb-1">Start Date</label>
-//           <input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} className={`w-full ${inputClass}`} />
-//         </div>
-//         <div>
-//           <label className="text-sm font-medium block mb-1">End Date</label>
-//           <input type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} className={`w-full ${inputClass}`} />
-//         </div>
-//         <div className="flex items-end gap-2">
-//           <button type="submit" className="h-10 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2">
-//             <Plus className="w-4 h-4" /> {editing ? "Update" : "Add Coupon"}
-//           </button>
-//           {editing && (
-//             <button type="button" onClick={() => { setEditing(null); setForm(emptyForm); }} className="h-10 px-4 rounded-lg bg-secondary text-sm">Cancel</button>
-//           )}
-//         </div>
-//       </form>
-
-//       <DataTable
-//         columns={[
-//           { key: "code", label: "Code", render: (r) => <span className="font-mono font-semibold text-primary">{r.code}</span> },
-//           { key: "discount", label: "Discount", render: (r) => `${r.discount}%` },
-//           { key: "startDate", label: "Start Date" },
-//           { key: "endDate", label: "End Date" },
-//           { key: "status", label: "Status", render: (r) => (
-//             <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-//               r.status === "Active" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
-//             }`}>{r.status}</span>
-//           )},
-//           {
-//             key: "actions", label: "Actions",
-//             render: (r) => (
-//               <div className="flex gap-2">
-//                 <button onClick={() => handleEdit(r)} className="w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-primary/10"><Pencil className="w-4 h-4" /></button>
-//                 <button onClick={() => handleDelete(r.id)} className="w-8 h-8 rounded-lg flex items-center justify-center text-destructive hover:bg-destructive/10"><Trash2 className="w-4 h-4" /></button>
-//               </div>
-//             ),
-//           },
-//         ]}
-//         data={coupons}
-//         searchPlaceholder="Search coupons..."
-//         itemLabel="coupons"
-//       />
-//     </div>
-//   );
-// }

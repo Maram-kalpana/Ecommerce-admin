@@ -7,7 +7,9 @@ import {
   ChevronLeft, ChevronRight, ChevronDown, Shirt, Sparkles, Store, UserCog,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getStoreSettings, getAdminProfile } from "@/utils/localStorage";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings } from "@/services/settingsService";
+import { getProfile } from "@/services/authService";
 
 const navGroups = [
   {
@@ -159,8 +161,28 @@ function SidebarGroup({ group, collapsed, isOpen, onToggle }) {
 export function Sidebar() {
   const { collapsed, setCollapsed } = useSidebar();
   const location = useLocation();
-  const store = getStoreSettings();
-  const admin = getAdminProfile();
+
+  const { data: settingsData } = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => getSettings().then((r) => r.data?.settings || {}),
+    staleTime: 300000,
+  });
+  const { data: adminProfile } = useQuery({
+    queryKey: ["adminProfile"],
+    queryFn: () => getProfile().then((r) => r.data || {}),
+    staleTime: 300000,
+  });
+
+  const storeSettings = settingsData?.store || {};
+  const store = {
+    storeName: storeSettings?.storeName?.value ?? "",
+    logoUrl: storeSettings?.logoUrl?.value ?? "",
+    logoSize: storeSettings?.logoSize?.value ?? 36,
+  };
+  const admin = {
+    name: adminProfile?.name ?? "",
+    email: adminProfile?.email ?? "",
+  };
   const initials = admin.name?.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "LA";
 
   const [openGroups, setOpenGroups] = useState(() => {

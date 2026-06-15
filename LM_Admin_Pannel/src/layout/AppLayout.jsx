@@ -3,9 +3,6 @@ import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { SidebarContext } from "./SidebarContext";
-import { initializeStorage } from "@/utils/localStorage";
-
-initializeStorage();
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);

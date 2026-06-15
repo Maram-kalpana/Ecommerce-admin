@@ -1,11 +1,12 @@
-import { Search, ExternalLink, LogOut, User, Store, ChevronDown, X, Moon, Sun } from "lucide-react";
-// import { Bell } from "lucide-react";
+import { Search, ExternalLink, LogOut, User, Store, ChevronDown, X, Moon, Sun, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { logout as logoutApi } from "@/services/authService";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "./SidebarContext";
-import { getAdminProfile } from "@/utils/localStorage";
+import { useQuery } from "@tanstack/react-query";
+import { getProfile } from "@/services/authService";
 import { useTheme } from "@/contexts/ThemeContext";
 
 // const notifications = [
@@ -54,7 +55,15 @@ function SlidePanel({ open, onClose, title, children }) {
 export function Header() {
   const { collapsed } = useSidebar();
   const navigate = useNavigate();
-  const admin = getAdminProfile();
+  const { data: adminProfile } = useQuery({
+    queryKey: ["adminProfile"],
+    queryFn: () => getProfile().then((r) => r.data || {}),
+    staleTime: 300000,
+  });
+  const admin = {
+    name: adminProfile?.name ?? "",
+    email: adminProfile?.email ?? "",
+  };
   const { isDark, toggle: toggleTheme } = useTheme();
   const [openPanel, setOpenPanel] = useState("none");
   const [search, setSearch] = useState("");
@@ -63,11 +72,22 @@ export function Header() {
   const togglePanel = (panel) => setOpenPanel((prev) => (prev === panel ? "none" : panel));
   const initials = admin.name?.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "LA";
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to logout?")) {
-      closePanel();
-      navigate("/");
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    if (!window.confirm("Are you sure you want to logout?")) return;
+    setLoggingOut(true);
+    closePanel();
+    try {
+      await logoutApi();
+    } catch (err) {
+      // Proceed with logout even if API call fails
     }
+    localStorage.removeItem("lm_admin_token");
+    localStorage.removeItem("lm_admin_user");
+    localStorage.removeItem("lm_admin_refresh_token");
+    navigate("/login");
+    setLoggingOut(false);
   };
 
   return (
