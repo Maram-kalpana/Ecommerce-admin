@@ -936,3 +936,121 @@
 2026-06-16 12:45:54 [INFO]: GET /api/settings 
 2026-06-16 12:45:54 [INFO]: GET /api/content/about 
 2026-06-16 12:46:44 [INFO]: GET /api/content/about 
+2026-06-16 14:37:04 [INFO]: MySQL database connected successfully 
+2026-06-16 14:37:04 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-16 14:37:04 [INFO]:   Environment: development 
+2026-06-16 14:37:04 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-16 14:37:04 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-16 14:41:57 [INFO]: GET /api/auth/profile 
+2026-06-16 14:41:57 [INFO]: GET /api/settings 
+2026-06-16 14:41:57 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:41:57 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:41:57 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:43:16 [INFO]: GET /api/settings 
+2026-06-16 14:43:16 [INFO]: GET /api/auth/profile 
+2026-06-16 14:43:16 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:43:16 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:43:16 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:43:29 [INFO]: GET /api/settings 
+2026-06-16 14:43:29 [INFO]: GET /api/auth/profile 
+2026-06-16 14:43:29 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:43:29 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:43:29 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:43:39 [INFO]: GET /api/settings 
+2026-06-16 14:43:39 [INFO]: GET /api/auth/profile 
+2026-06-16 14:43:39 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:43:39 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:43:39 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:43:42 [INFO]: GET /api/settings 
+2026-06-16 14:43:42 [INFO]: GET /api/auth/profile 
+2026-06-16 14:43:42 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:43:42 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:43:42 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:43:54 [INFO]: GET /api/settings 
+2026-06-16 14:43:54 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:43:54 [INFO]: GET /api/auth/profile 
+2026-06-16 14:43:54 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:43:54 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:45:37 [INFO]: POST /api/auth/login 
+2026-06-16 14:45:37 [INFO]: GET /api/settings 
+2026-06-16 14:45:37 [INFO]: GET /api/auth/profile 
+2026-06-16 14:45:37 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:45:37 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:45:37 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:46:07 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:46:07 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:46:07 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:46:37 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:46:37 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:46:37 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:47:07 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 14:47:07 [INFO]: GET /api/dashboard/stats 
+2026-06-16 14:47:07 [INFO]: GET /api/products?limit=100 
+2026-06-16 14:47:27 [INFO]: GET /api/settings 
+2026-06-16 14:47:27 [INFO]: GET /api/content/about 
+2026-06-16 14:49:15 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 14:49:15 [INFO]: GET /api/collections 
+2026-06-16 14:49:18 [INFO]: GET /api/settings 
+2026-06-16 14:49:18 [INFO]: GET /api/content/about 
+2026-06-16 15:06:54 [INFO]: GET /api/banners 
+2026-06-16 15:07:34 [INFO]: GET /api/settings 
+2026-06-16 15:07:34 [INFO]: GET /api/content/about 
+2026-06-16 16:08:06 [INFO]: GET /api/settings/store-information 
+2026-06-16 16:08:23 [INFO]: MySQL database connected successfully 
+2026-06-16 16:08:23 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-16 16:08:23 [INFO]:   Environment: development 
+2026-06-16 16:08:23 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-16 16:08:23 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-16 16:44:09 [INFO]: MySQL database connected successfully 
+2026-06-16 16:44:56 [INFO]: MySQL database connected successfully 
+2026-06-16 16:44:56 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-16 16:44:56 [INFO]:   Environment: development 
+2026-06-16 16:44:56 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-16 16:44:56 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-16 16:45:41 [INFO]: GET /api/settings 
+2026-06-16 16:45:41 [INFO]: GET /api/auth/profile 
+2026-06-16 16:45:41 [INFO]: GET /api/dashboard/stats 
+2026-06-16 16:45:41 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 16:45:42 [INFO]: GET /api/products?limit=100 
+2026-06-16 16:45:43 [INFO]: GET /api/settings 
+2026-06-16 16:45:43 [INFO]: GET /api/auth/profile 
+2026-06-16 16:45:43 [INFO]: GET /api/dashboard/stats 
+2026-06-16 16:45:43 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 16:45:43 [INFO]: GET /api/products?limit=100 
+2026-06-16 16:45:54 [INFO]: GET /api/settings 
+2026-06-16 16:45:54 [INFO]: GET /api/auth/profile 
+2026-06-16 16:45:54 [INFO]: GET /api/dashboard/stats 
+2026-06-16 16:45:54 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 16:45:54 [INFO]: GET /api/products?limit=100 
+2026-06-16 16:46:18 [INFO]: POST /api/auth/login 
+2026-06-16 16:46:18 [INFO]: GET /api/settings 
+2026-06-16 16:46:18 [INFO]: GET /api/auth/profile 
+2026-06-16 16:46:18 [INFO]: GET /api/dashboard/stats 
+2026-06-16 16:46:18 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 16:46:18 [INFO]: GET /api/products?limit=100 
+2026-06-16 16:46:22 [INFO]: GET /api/settings/store-information 
+2026-06-16 16:46:23 [INFO]: GET /jhklyikhm%20hjuk 
+2026-06-16 16:46:50 [INFO]: GET /api/settings/about-us 
+2026-06-16 16:47:07 [INFO]: GET /api/settings/privacy-policy 
+2026-06-16 16:47:22 [INFO]: GET /api/settings/terms-conditions 
+2026-06-16 16:47:25 [INFO]: GET /api/settings/contact-page 
+2026-06-16 16:47:32 [INFO]: GET /api/auth/profile 
+2026-06-16 16:47:32 [INFO]: GET /api/settings 
+2026-06-16 16:47:40 [INFO]: GET /api/banners 
+2026-06-16 16:47:43 [INFO]: GET /api/coupons 
+2026-06-16 16:47:44 [INFO]: GET /api/orders 
+2026-06-16 16:47:52 [INFO]: GET /api/settings 
+2026-06-16 16:47:52 [INFO]: GET /api/auth/profile 
+2026-06-16 16:47:52 [INFO]: GET /api/products?limit=1000 
+2026-06-16 16:48:05 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 17:06:32 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 17:06:33 [INFO]: GET /api/collections 
+2026-06-16 17:08:19 [INFO]: POST /api/products 
+2026-06-16 17:08:19 [INFO]: GET /api/products?limit=1000 
+2026-06-16 17:08:19 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 17:08:19 [INFO]: GET /uploads/products/1781609899151-531232247.png 
+2026-06-16 17:08:19 [INFO]: GET /uploads/products/1781591393926-830532075.png 
+2026-06-16 17:09:11 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 17:09:16 [INFO]: GET /api/products?limit=1000 
+2026-06-16 17:11:40 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 17:11:40 [INFO]: GET /api/collections 

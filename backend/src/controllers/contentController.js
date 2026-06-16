@@ -3,9 +3,34 @@ import { successResponse, errorResponse } from "../helpers/responseHelper.js";
 import logger from "../config/logger.js";
 
 const ABOUT_GROUP = "about_us";
-const ABOUT_KEYS = ["heading", "subheading", "content", "buttonLabel", "buttonLink"];
 
-// @desc    Get about us content
+const defaultSections = () => [
+  {
+    layout: "1-column",
+    backgroundImage: "",
+    columns: [
+      {
+        type: "text-btn",
+        heading: "",
+        content: "",
+        buttonLabel: "",
+        buttonLink: "",
+      },
+    ],
+  },
+];
+
+const parseSections = (raw) => {
+  if (!raw) return defaultSections();
+  try {
+    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return Array.isArray(parsed) && parsed.length ? parsed : defaultSections();
+  } catch {
+    return defaultSections();
+  }
+};
+
+// @desc    Get about us page sections
 // @route   GET /api/content/about
 export const getAboutContent = async (req, res) => {
   try {
@@ -14,51 +39,78 @@ export const getAboutContent = async (req, res) => {
       [ABOUT_GROUP]
     );
 
-    const about = {
-      heading: "",
-      subheading: "",
-      content: "",
-      buttonLabel: "",
-      buttonLink: "",
-    };
-
-    for (const row of rows) {
-      if (ABOUT_KEYS.includes(row.key_name)) {
-        about[row.key_name] = row.value || "";
-      }
+    const sectionsRow = rows.find((r) => r.key_name === "sections");
+    if (sectionsRow?.value) {
+      return successResponse(res, { sections: parseSections(sectionsRow.value) });
     }
 
-    return successResponse(res, about);
+    // Legacy flat format migration
+    const legacy = {};
+    for (const row of rows) {
+      legacy[row.key_name] = row.value || "";
+    }
+    if (legacy.heading || legacy.content) {
+      return successResponse(res, {
+        sections: [
+          {
+            layout: "1-column",
+            backgroundImage: "",
+            columns: [
+              {
+                type: "text-btn",
+                heading: legacy.heading || "",
+                content: legacy.content || "",
+                buttonLabel: legacy.buttonLabel || "",
+                buttonLink: legacy.buttonLink || "",
+              },
+            ],
+          },
+        ],
+      });
+    }
+
+    return successResponse(res, { sections: defaultSections() });
   } catch (error) {
     logger.error("Get about content error:", error);
     return errorResponse(res, "Failed to fetch about content", 500);
   }
 };
 
-// @desc    Update about us content
+// @desc    Update about us page sections
 // @route   PUT /api/content/about
 export const updateAboutContent = async (req, res) => {
   try {
-    const {
-      heading = "",
-      subheading = "",
-      content = "",
-      buttonLabel = "",
-      buttonLink = "",
-    } = req.body || {};
+    const { sections } = req.body || {};
 
-    const updates = { heading, subheading, content, buttonLabel, buttonLink };
-
-    for (const [key, value] of Object.entries(updates)) {
-      await query(
-        `INSERT INTO settings (group_name, key_name, value)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE value = VALUES(value)`,
-        [ABOUT_GROUP, key, String(value ?? "")]
-      );
+    if (!Array.isArray(sections)) {
+      return errorResponse(res, "sections must be an array", 400);
     }
 
-    return successResponse(res, updates, "About Us content updated successfully");
+    const normalized = sections.map((row) => ({
+      layout: row.layout || "1-column",
+      backgroundImage: row.backgroundImage || "",
+      columns: (row.columns || []).map((col) => {
+        if (col.type === "image") {
+          return { type: "image", image: col.image || "" };
+        }
+        return {
+          type: "text-btn",
+          heading: col.heading || "",
+          content: col.content || "",
+          buttonLabel: col.buttonLabel || "",
+          buttonLink: col.buttonLink || "",
+        };
+      }),
+    }));
+
+    await query(
+      `INSERT INTO settings (group_name, key_name, value, type)
+       VALUES (?, ?, ?, 'json')
+       ON DUPLICATE KEY UPDATE value = VALUES(value), type = 'json'`,
+      [ABOUT_GROUP, "sections", JSON.stringify(normalized)]
+    );
+
+    return successResponse(res, { sections: normalized }, "About page saved successfully");
   } catch (error) {
     logger.error("Update about content error:", error);
     return errorResponse(res, "Failed to update about content", 500);

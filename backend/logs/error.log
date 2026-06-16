@@ -400,3 +400,4 @@
     at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
     at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
 2026-06-16 10:01:16 [ERROR]: MySQL database connection failed: 
+2026-06-16 16:44:09 [ERROR]: Port 5000 is already in use. Please stop the other process or change PORT in .env 
