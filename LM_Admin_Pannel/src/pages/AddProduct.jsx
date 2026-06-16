@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  Loader2, AlertCircle, Save, Plus, Trash2, X, GripVertical,
-  Image as ImageIcon, Upload, Eye, EyeOff, Check, RefreshCw, Search,
+  Loader2, Save, Plus, Trash2, X, GripVertical,
+  Image as ImageIcon, Upload, Check,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { createProduct, updateProduct, getProduct, toggleFeatured, toggleTrending, toggleBestSeller, getVariantOptions, createVariantOption, updateVariantOption, deleteVariantOption, generateVariantCombinations, updateVariant, getProductSeo, updateProductSeo } from "@/services/productService";
+import { createProduct, updateProduct, getProduct, toggleFeatured, toggleTrending, toggleBestSeller, getVariantOptions, getProductSeo } from "@/services/productService";
 import { getCategoryHierarchy } from "@/services/categoryService";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
@@ -64,16 +64,80 @@ const emptyForm = {
 const emptySeo = {
   seo_title: "",
   seo_description: "",
-  keywords: "",
-  canonical_url: "",
-  meta_robots: "index,follow",
-  og_title: "",
-  og_description: "",
-  og_image: "",
-  twitter_title: "",
-  twitter_description: "",
-  twitter_image: "",
 };
+
+const PRESET_OPTIONS = ["Size", "Color", "Fabric", "Material", "Custom Option"];
+
+const parseOptionValues = (raw) => {
+  if (!raw?.trim()) return [];
+  return raw.split(/[,\n]/).map((v) => v.trim()).filter(Boolean);
+};
+
+const parseStoredOptionValues = (opt) => {
+  if (Array.isArray(opt.option_values)) return opt.option_values;
+  try {
+    return typeof opt.option_values === "string" ? JSON.parse(opt.option_values) : [];
+  } catch {
+    return [];
+  }
+};
+
+const comboKey = (options) => options.map((o) => `${o.name}:${o.value}`).join("|");
+
+const buildCombinations = (variantOptions, existingVariants, defaults) => {
+  if (!variantOptions.length) return [];
+
+  const optionArrays = variantOptions
+    .map((opt) => ({
+      name: opt.option_name,
+      values: parseStoredOptionValues(opt),
+    }))
+    .filter((o) => o.values.length > 0);
+
+  if (!optionArrays.length) return [];
+
+  const combos = optionArrays.reduce(
+    (acc, opt) => acc.flatMap((a) => opt.values.map((v) => [...a, { name: opt.name, value: v }])),
+    [[]]
+  );
+
+  const existingByKey = new Map(
+    existingVariants.map((v) => [v._key || comboKey(v.options || []), v])
+  );
+
+  return combos.map((combo, index) => {
+    const key = comboKey(combo);
+    const existing = existingByKey.get(key);
+    return {
+      id: existing?.id ?? `local-${index}`,
+      _key: key,
+      label: combo.map((c) => c.value).join(" / "),
+      options: combo,
+      sku: existing?.sku ?? "",
+      price: existing?.price ?? defaults.price,
+      offer_price: existing?.offer_price ?? defaults.offer_price,
+      stock: existing?.stock ?? 0,
+      size: combo[0]?.value || null,
+      color: combo[1]?.value || null,
+    };
+  });
+};
+
+const mapDbVariantsToLocal = (dbVariants, variantOptions) =>
+  dbVariants.map((v) => {
+    const options = variantOptions
+      .map((opt, i) => ({
+        name: opt.option_name,
+        value: i === 0 ? v.size : i === 1 ? v.color : null,
+      }))
+      .filter((o) => o.value);
+    return {
+      ...v,
+      _key: comboKey(options),
+      label: options.map((o) => o.value).join(" / ") || v.sku || "Variant",
+      options,
+    };
+  });
 
 const quillModules = {
   toolbar: [
@@ -116,11 +180,14 @@ export default function AddProduct() {
 
   // Variant options state
   const [variantOptions, setVariantOptions] = useState([]);
-  const [newOptionName, setNewOptionName] = useState("");
+  const [selectedPreset, setSelectedPreset] = useState("Size");
+  const [customOptionName, setCustomOptionName] = useState("");
   const [newOptionValues, setNewOptionValues] = useState("");
+  const [optionValueDrafts, setOptionValueDrafts] = useState({});
   const [variants, setVariants] = useState([]);
   const [editingVariantId, setEditingVariantId] = useState(null);
   const [editVariantData, setEditVariantData] = useState({});
+  const variantsInitialized = useRef(false);
 
   // Collections state
   const [selectedCollectionIds, setSelectedCollectionIds] = useState([]);
@@ -146,7 +213,7 @@ export default function AddProduct() {
   });
 
   // Load variant options when editing
-  const { data: existingOptions = [] } = useQuery({
+  const { data: existingOptions = [], isFetched: optionsFetched } = useQuery({
     queryKey: ["variantOptions", id],
     queryFn: () => getVariantOptions(id),
     enabled: isEditing,
@@ -194,25 +261,31 @@ export default function AddProduct() {
       setSeo({
         seo_title: existingSeo.seo_title || "",
         seo_description: existingSeo.seo_description || "",
-        keywords: existingSeo.keywords || "",
-        canonical_url: existingSeo.canonical_url || "",
-        meta_robots: existingSeo.meta_robots || "index,follow",
-        og_title: existingSeo.og_title || "",
-        og_description: existingSeo.og_description || "",
-        og_image: existingSeo.og_image || "",
-        twitter_title: existingSeo.twitter_title || "",
-        twitter_description: existingSeo.twitter_description || "",
-        twitter_image: existingSeo.twitter_image || "",
       });
     }
   }, [existingSeo]);
 
-  // Populate variant options when loaded
+  // Populate variant options and variants when editing
   useEffect(() => {
-    if (existingOptions && existingOptions.length > 0) {
+    if (!isEditing || variantsInitialized.current) return;
+    if (productLoading || !optionsFetched) return;
+
+    if (existingOptions.length) {
       setVariantOptions(existingOptions);
+      if (productData?.variants?.length) {
+        setVariants(mapDbVariantsToLocal(productData.variants, existingOptions));
+      }
     }
-  }, [existingOptions]);
+    variantsInitialized.current = true;
+  }, [isEditing, productLoading, optionsFetched, existingOptions, productData]);
+
+  // Auto-generate variant combinations when options change (after initial edit load)
+  const regenerateVariants = (nextOptions, prevVariants = variants) => {
+    return buildCombinations(nextOptions, prevVariants, {
+      price: form.compare_at_price || form.price || "0",
+      offer_price: form.price || "0",
+    });
+  };
 
   // ─── Category hierarchy helpers ───
   const selectedMain = form.category_id
@@ -236,6 +309,12 @@ export default function AddProduct() {
     const { name, value, type, checked } = e.target;
     setForm((f) => {
       const updated = { ...f, [name]: type === "checkbox" ? checked : value };
+      if (name === "name" && !f.slug) {
+        updated.slug = value
+          .toLowerCase()
+          .replace(/\s+/g, "-")
+          .replace(/[^a-z0-9-]/g, "");
+      }
       // Auto-calc discount based on compare_at_price vs price
       if ((name === "price" || name === "compare_at_price") && type !== "checkbox") {
         const sellingPrice = parseFloat(name === "price" ? value : f.price);
@@ -253,6 +332,14 @@ export default function AddProduct() {
   const handleSeoChange = (e) => {
     const { name, value } = e.target;
     setSeo((s) => ({ ...s, [name]: value }));
+  };
+
+  const handleSlugChange = (e) => {
+    const value = e.target.value
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-]/g, "");
+    setForm((f) => ({ ...f, slug: value }));
   };
 
   // ─── Dynamic Attributes ───
@@ -337,13 +424,42 @@ export default function AddProduct() {
         payload.append("specifications", JSON.stringify({ product_type: form.product_type.trim() }));
       }
 
-      // Files
-      if (thumbnail) payload.append("thumbnail", thumbnail);
+      // Files — backend multer only accepts "images"; first file is stored as thumbnail
+      if (thumbnail) payload.append("images", thumbnail);
       if (galleryFiles) {
         for (let i = 0; i < galleryFiles.length; i++) {
           payload.append("images", galleryFiles[i]);
         }
       }
+
+      // Variants + SEO (single request)
+      if (variantOptions.length > 0) {
+        payload.append(
+          "variant_options",
+          JSON.stringify(
+            variantOptions.map((o, i) => ({
+              option_name: o.option_name,
+              option_values: parseStoredOptionValues(o),
+              sort_order: i,
+            }))
+          )
+        );
+        payload.append(
+          "variants",
+          JSON.stringify(
+            variants.map((v) => ({
+              sku: v.sku,
+              price: v.price,
+              offer_price: v.offer_price,
+              stock: v.stock,
+              options: v.options,
+              size: v.size,
+              color: v.color,
+            }))
+          )
+        );
+      }
+      payload.append("seo_data", JSON.stringify(seo));
 
       if (isEditing) {
         await updateProduct(id, payload);
@@ -356,20 +472,12 @@ export default function AddProduct() {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       const productId = isEditing ? id : data?.id;
 
-      // Save SEO separately
-      const seoData = {};
-      Object.entries(seo).forEach(([key, val]) => {
-        if (val) seoData[key] = val;
-      });
-      if (Object.keys(seoData).length > 0 && productId) {
-        try {
-          await updateProductSeo(productId, seoData);
-        } catch (e) {
-          // SEO save is secondary
-        }
+      if (isEditing) {
+        queryClient.invalidateQueries({ queryKey: ["product", id] });
+        queryClient.invalidateQueries({ queryKey: ["variantOptions", id] });
+        queryClient.invalidateQueries({ queryKey: ["productSeo", id] });
       }
 
-      // Associate with collections
       if (selectedCollectionIds.length > 0 && productId) {
         try {
           for (const collId of selectedCollectionIds) {
@@ -393,12 +501,15 @@ export default function AddProduct() {
       if (!isEditing) {
         setForm(emptyForm);
         setSeo(emptySeo);
+        setVariantOptions([]);
+        setVariants([]);
         setThumbnail(null);
         setGalleryFiles(null);
         setThumbnailPreview(null);
         setGalleryPreview([]);
         setAttributes([{ key: "", value: "" }]);
         setSelectedCollectionIds([]);
+        variantsInitialized.current = false;
       }
       navigate("/products/list");
     },
@@ -408,72 +519,101 @@ export default function AddProduct() {
   });
 
   const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.name || !form.category_id || !form.price) {
-      toast.error("Please fill required fields (Name, Category, Price).");
+    e?.preventDefault?.();
+    const missing = [];
+    if (!form.name?.trim()) missing.push("Product Title");
+    if (!form.category_id) missing.push("Category");
+    if (!form.price) missing.push("Price");
+
+    if (missing.length > 0) {
+      setActiveTab("info");
+      toast.error(`Please fill required fields: ${missing.join(", ")}.`);
       return;
     }
     saveMutation.mutate();
   };
 
-  // ─── Variant Options ───
-  const addOptionMutation = useMutation({
-    mutationFn: (data) => createVariantOption(id, data),
-    onSuccess: (data) => {
-      setVariantOptions((prev) => [...prev, data]);
-      setNewOptionName("");
-      setNewOptionValues("");
-      toast.success("Variant option added");
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to add option"),
-  });
-
-  const removeOptionMutation = useMutation({
-    mutationFn: (optionId) => deleteVariantOption(id, optionId),
-    onSuccess: (_, optionId) => {
-      setVariantOptions((prev) => prev.filter((o) => o.id !== optionId));
-      toast.success("Variant option removed");
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to remove option"),
-  });
-
+  // ─── Variant Options (local state) ───
   const handleAddOption = () => {
-    if (!newOptionName.trim()) {
+    const optionName = selectedPreset === "Custom Option" ? customOptionName.trim() : selectedPreset;
+    if (!optionName) {
       toast.error("Option name is required (e.g. Size, Color)");
       return;
     }
-    if (!newOptionValues.trim()) {
-      toast.error("Option values are required (comma-separated)");
+    const values = parseOptionValues(newOptionValues);
+    if (values.length < 1) {
+      toast.error("Add at least one option value");
       return;
     }
-    const values = newOptionValues.split(",").map((v) => v.trim()).filter(Boolean);
-    if (values.length < 2) {
-      toast.error("Add at least 2 option values");
+    if (variantOptions.some((o) => o.option_name.toLowerCase() === optionName.toLowerCase())) {
+      toast.error("This option already exists");
       return;
     }
-    addOptionMutation.mutate({
-      option_name: newOptionName.trim(),
-      option_values: values,
+    setVariantOptions((prev) => {
+      const next = [
+        ...prev,
+        {
+          id: `temp-${Date.now()}`,
+          option_name: optionName,
+          option_values: values,
+          sort_order: prev.length,
+        },
+      ];
+      setVariants((vPrev) => regenerateVariants(next, vPrev));
+      return next;
+    });
+    setNewOptionValues("");
+    setCustomOptionName("");
+  };
+
+  const handleRemoveOption = (optionId) => {
+    setVariantOptions((prev) => {
+      const next = prev.filter((o) => o.id !== optionId);
+      setVariants((vPrev) => (next.length ? regenerateVariants(next, vPrev) : []));
+      return next;
     });
   };
 
-  const generateMutation = useMutation({
-    mutationFn: () => generateVariantCombinations(id),
-    onSuccess: (data) => {
-      setVariants(data || []);
-      toast.success("Variant combinations generated!");
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to generate variants"),
-  });
+  const handleOptionNameChange = (optionId, value) => {
+    setVariantOptions((prev) => {
+      const next = prev.map((opt) =>
+        opt.id === optionId ? { ...opt, option_name: value } : opt
+      );
+      setVariants((vPrev) => regenerateVariants(next, vPrev));
+      return next;
+    });
+  };
 
-  const updateVariantMutation = useMutation({
-    mutationFn: ({ variantId, data }) => updateVariant(id, variantId, data),
-    onSuccess: () => {
-      toast.success("Variant updated");
-      setEditingVariantId(null);
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to update variant"),
-  });
+  const handleAddOptionValue = (optionId) => {
+    const draft = optionValueDrafts[optionId]?.trim();
+    if (!draft) return;
+
+    setVariantOptions((prev) => {
+      const next = prev.map((opt) => {
+        if (opt.id !== optionId) return opt;
+        const values = parseStoredOptionValues(opt);
+        if (values.includes(draft)) return opt;
+        return { ...opt, option_values: [...values, draft] };
+      });
+      setVariants((vPrev) => regenerateVariants(next, vPrev));
+      return next;
+    });
+    setOptionValueDrafts((prev) => ({ ...prev, [optionId]: "" }));
+  };
+
+  const handleRemoveOptionValue = (optionId, valueToRemove) => {
+    setVariantOptions((prev) => {
+      const next = prev
+        .map((opt) => {
+          if (opt.id !== optionId) return opt;
+          const values = parseStoredOptionValues(opt).filter((v) => v !== valueToRemove);
+          return { ...opt, option_values: values };
+        })
+        .filter((opt) => parseStoredOptionValues(opt).length > 0);
+      setVariants((vPrev) => (next.length ? regenerateVariants(next, vPrev) : []));
+      return next;
+    });
+  };
 
   const handleEditVariant = (variant) => {
     setEditingVariantId(variant.id);
@@ -491,7 +631,11 @@ export default function AddProduct() {
   };
 
   const handleSaveVariant = (variantId) => {
-    updateVariantMutation.mutate({ variantId, data: editVariantData });
+    setVariants((prev) =>
+      prev.map((v) => (v.id === variantId ? { ...v, ...editVariantData } : v))
+    );
+    setEditingVariantId(null);
+    setEditVariantData({});
   };
 
   const handleCancelEditVariant = () => {
@@ -522,9 +666,10 @@ export default function AddProduct() {
   const labelClass = "text-sm font-medium text-foreground mb-1.5 block";
 
   // ─── SEO Preview data ───
+  const seoHandle = form.slug || form.name?.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "") || "product";
   const seoPreviewTitle = seo.seo_title || form.name || "Product Title";
-  const seoPreviewUrl = seo.canonical_url || `https://yourstore.com/products/${form.slug || form.name?.toLowerCase().replace(/\s+/g, "-") || "product"}`;
-  const seoPreviewDesc = seo.seo_description || form.short_description || "Product description appears here...";
+  const seoPreviewUrl = `https://yourstore.com/products/${seoHandle}`;
+  const seoPreviewDesc = seo.seo_description || form.short_description || "Add a description to see how this product might appear in a search engine listing.";
 
   return (
     <div className="p-4 md:p-6 max-w-[1400px] mx-auto">
@@ -571,6 +716,28 @@ export default function AddProduct() {
 
             {/* ═══════════════ Tab 1: Product Info ═══════════════ */}
             <TabsContent value="info" className="mt-6 space-y-6">
+              {/* ─── Product Title ─── */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Product Details</CardTitle>
+                  <CardDescription>Basic information about your product</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div>
+                    <Label htmlFor="name" className={labelClass}>Product Title *</Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      value={form.name}
+                      onChange={handleChange}
+                      placeholder="e.g. Banarasi Silk Saree"
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">The name shown to customers on your store</p>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* ─── Pricing ─── */}
               <Card>
                 <CardHeader>
@@ -734,322 +901,258 @@ export default function AddProduct() {
 
             {/* ═══════════════ Tab 2: Variants ═══════════════ */}
             <TabsContent value="variants" className="mt-6 space-y-6">
-              {!isEditing ? (
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex flex-col items-center justify-center py-12 text-center">
-                      <AlertCircle className="w-12 h-12 text-muted-foreground mb-4" />
-                      <h3 className="text-lg font-semibold mb-2">Save product first</h3>
-                      <p className="text-sm text-muted-foreground max-w-md">
-                        You need to save the product first before you can configure variants and generate combinations.
-                        Go to the Product Info tab, fill in the required fields, and save.
-                      </p>
-                      <Button variant="outline" className="mt-4" onClick={() => setActiveTab("info")}>
-                        Go to Product Info
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Variants</CardTitle>
+                  <CardDescription>
+                    Add options like Size or Color. Combinations are generated automatically as you build options.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                      <Label className={labelClass}>Option Name</Label>
+                      <Select value={selectedPreset} onValueChange={setSelectedPreset}>
+                        <SelectTrigger><SelectValue placeholder="Select option" /></SelectTrigger>
+                        <SelectContent>
+                          {PRESET_OPTIONS.map((opt) => (
+                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {selectedPreset === "Custom Option" && (
+                        <Input
+                          className="mt-2"
+                          value={customOptionName}
+                          onChange={(e) => setCustomOptionName(e.target.value)}
+                          placeholder="Enter custom option name"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <Label className={labelClass}>Option Values</Label>
+                      <Textarea
+                        value={newOptionValues}
+                        onChange={(e) => setNewOptionValues(e.target.value)}
+                        placeholder={"Small\nMedium\nLarge\nXL"}
+                        rows={3}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">One per line or comma-separated</p>
+                    </div>
+                    <div className="flex items-end">
+                      <Button onClick={handleAddOption} className="w-full">
+                        <Plus className="w-4 h-4 mr-2" /> Add Option
                       </Button>
                     </div>
+                  </div>
+
+                  {variantOptions.length > 0 && (
+                    <div className="space-y-3 mt-4">
+                      <Label className={labelClass}>Options</Label>
+                      {variantOptions.map((opt) => {
+                        const values = parseStoredOptionValues(opt);
+                        return (
+                          <div key={opt.id} className="rounded-lg border border-border p-3 space-y-2">
+                            <div className="flex items-center gap-2">
+                              <GripVertical className="w-4 h-4 text-muted-foreground shrink-0" />
+                              <Input
+                                value={opt.option_name}
+                                onChange={(e) => handleOptionNameChange(opt.id, e.target.value)}
+                                placeholder="Option name"
+                                className="h-9"
+                              />
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-destructive hover:text-destructive"
+                                onClick={() => handleRemoveOption(opt.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {values.map((val) => (
+                                <Badge key={`${opt.id}-${val}`} variant="secondary" className="text-xs pr-1">
+                                  <span>{val}</span>
+                                  <button
+                                    type="button"
+                                    className="ml-1 inline-flex"
+                                    onClick={() => handleRemoveOptionValue(opt.id, val)}
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </Badge>
+                              ))}
+                            </div>
+                            <div className="flex gap-2">
+                              <Input
+                                value={optionValueDrafts[opt.id] || ""}
+                                onChange={(e) =>
+                                  setOptionValueDrafts((prev) => ({ ...prev, [opt.id]: e.target.value }))
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleAddOptionValue(opt.id);
+                                  }
+                                }}
+                                placeholder="Add another value"
+                                className="h-9"
+                              />
+                              <Button type="button" variant="outline" onClick={() => handleAddOptionValue(opt.id)}>
+                                Add
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {variants.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Variants ({variants.length})</CardTitle>
+                    <CardDescription>
+                      Combinations update in real time. Set SKU, pricing, and stock for each variant before saving.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-border">
+                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">Variant</th>
+                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">SKU</th>
+                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">Price (₹)</th>
+                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">Offer Price (₹)</th>
+                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">Stock</th>
+                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {variants.map((v) => (
+                          <tr key={v.id} className="border-b border-border hover:bg-secondary/20 transition">
+                            {editingVariantId === v.id ? (
+                              <>
+                                <td className="py-2 px-3 font-medium">{v.label}</td>
+                                <td className="py-2 px-3">
+                                  <Input name="sku" value={editVariantData.sku} onChange={handleVariantFieldChange} className="h-8 text-xs" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <Input name="price" type="number" value={editVariantData.price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <Input name="offer_price" type="number" value={editVariantData.offer_price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <Input name="stock" type="number" value={editVariantData.stock} onChange={handleVariantFieldChange} className="h-8 text-xs w-20" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <div className="flex gap-1">
+                                    <Button size="icon" variant="ghost" className="h-8 w-8 text-green-600" onClick={() => handleSaveVariant(v.id)}>
+                                      <Check className="w-4 h-4" />
+                                    </Button>
+                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancelEditVariant}>
+                                      <X className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                </td>
+                              </>
+                            ) : (
+                              <>
+                                <td className="py-2 px-3 font-medium">{v.label}</td>
+                                <td className="py-2 px-3 font-mono text-xs">{v.sku || "-"}</td>
+                                <td className="py-2 px-3">₹{v.price || "-"}</td>
+                                <td className="py-2 px-3">₹{v.offer_price || "-"}</td>
+                                <td className="py-2 px-3">{v.stock ?? "-"}</td>
+                                <td className="py-2 px-3">
+                                  <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => handleEditVariant(v)}>
+                                    Edit
+                                  </Button>
+                                </td>
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </CardContent>
                 </Card>
-              ) : (
-                <>
-                  {/* Variant Options Definition */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">Variant Options</CardTitle>
-                      <CardDescription>
-                        Define variant types like Size, Color, Material, etc. Add at least 2 options to generate all possible combinations automatically.
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {/* Add new option */}
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div>
-                          <Label className={labelClass}>Option Name</Label>
-                          <Input
-                            value={newOptionName}
-                            onChange={(e) => setNewOptionName(e.target.value)}
-                            placeholder="e.g. Size, Color, Material"
-                          />
-                        </div>
-                        <div className="md:col-span-1">
-                          <Label className={labelClass}>Option Values</Label>
-                          <Input
-                            value={newOptionValues}
-                            onChange={(e) => setNewOptionValues(e.target.value)}
-                            placeholder="S, M, L, XL (comma-separated)"
-                          />
-                        </div>
-                        <div className="flex items-end">
-                          <Button onClick={handleAddOption} disabled={addOptionMutation.isPending} className="w-full">
-                            <Plus className="w-4 h-4 mr-2" /> Add Option
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Existing options */}
-                      {variantOptions.length > 0 && (
-                        <div className="space-y-2 mt-4">
-                          <Label className={labelClass}>Defined Options</Label>
-                          {variantOptions.map((opt) => {
-                            let values = [];
-                            try {
-                              values = typeof opt.option_values === "string"
-                                ? JSON.parse(opt.option_values)
-                                : opt.option_values || [];
-                            } catch { values = []; }
-                            return (
-                              <div key={opt.id} className="flex items-center justify-between bg-secondary/30 rounded-lg px-4 py-3">
-                                <div className="flex items-center gap-3">
-                                  <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab" />
-                                  <div>
-                                    <p className="text-sm font-medium">{opt.option_name}</p>
-                                    <div className="flex gap-1 mt-1 flex-wrap">
-                                      {values.map((val, i) => (
-                                        <Badge key={i} variant="secondary" className="text-xs">{val}</Badge>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="text-destructive hover:text-destructive"
-                                  onClick={() => removeOptionMutation.mutate(opt.id)}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Generate combinations */}
-                      {variantOptions.length >= 2 && (
-                        <div className="pt-4 border-t border-border">
-                          <Button
-                            onClick={() => generateMutation.mutate()}
-                            disabled={generateMutation.isPending}
-                            className="w-full md:w-auto"
-                          >
-                            {generateMutation.isPending ? (
-                              <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating...</>
-                            ) : (
-                              <><RefreshCw className="w-4 h-4 mr-2" /> Generate Variant Combinations</>
-                            )}
-                          </Button>
-                          <p className="text-xs text-muted-foreground mt-2">
-                            This will clear existing variants and generate all possible combinations based on the defined options.
-                            Each variant gets an auto-generated SKU.
-                          </p>
-                        </div>
-                      )}
-                      {variantOptions.length > 0 && variantOptions.length < 2 && (
-                        <p className="text-xs text-muted-foreground">
-                          Add at least 2 variant options (e.g., Size and Color) to generate combinations.
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  {/* Variants Table */}
-                  {variants.length > 0 && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg">Generated Variants ({variants.length})</CardTitle>
-                        <CardDescription>Edit SKU, pricing, stock, and image for each variant</CardDescription>
-                      </CardHeader>
-                      <CardContent className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="border-b border-border">
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Image</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">SKU</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Option 1</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Option 2</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Price (₹)</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Offer Price (₹)</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Stock</th>
-                              <th className="text-left py-2 px-3 font-medium text-muted-foreground">Actions</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {variants.map((v) => (
-                              <tr key={v.id} className="border-b border-border hover:bg-secondary/20 transition">
-                                {editingVariantId === v.id ? (
-                                  <>
-                                    <td className="py-2 px-3">
-                                      <div className="w-10 h-10 bg-muted rounded flex items-center justify-center">
-                                        {v.image ? (
-                                          <img src={v.image} alt="" className="w-full h-full object-cover rounded" />
-                                        ) : (
-                                          <ImageIcon className="w-4 h-4 text-muted-foreground" />
-                                        )}
-                                      </div>
-                                    </td>
-                                    <td className="py-2 px-3">
-                                      <Input name="sku" value={editVariantData.sku} onChange={handleVariantFieldChange} className="h-8 text-xs" />
-                                    </td>
-                                    <td className="py-2 px-3 text-muted-foreground">{v.size || v.option1 || "-"}</td>
-                                    <td className="py-2 px-3 text-muted-foreground">{v.color || v.option2 || "-"}</td>
-                                    <td className="py-2 px-3">
-                                      <Input name="price" type="number" value={editVariantData.price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
-                                    </td>
-                                    <td className="py-2 px-3">
-                                      <Input name="offer_price" type="number" value={editVariantData.offer_price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
-                                    </td>
-                                    <td className="py-2 px-3">
-                                      <Input name="stock" type="number" value={editVariantData.stock} onChange={handleVariantFieldChange} className="h-8 text-xs w-20" />
-                                    </td>
-                                    <td className="py-2 px-3">
-                                      <div className="flex gap-1">
-                                        <Button size="icon" variant="ghost" className="h-8 w-8 text-green-600" onClick={() => handleSaveVariant(v.id)}>
-                                          <Check className="w-4 h-4" />
-                                        </Button>
-                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancelEditVariant}>
-                                          <X className="w-4 h-4" />
-                                        </Button>
-                                      </div>
-                                    </td>
-                                  </>
-                                ) : (
-                                  <>
-                                    <td className="py-2 px-3">
-                                      <div className="w-10 h-10 bg-muted rounded flex items-center justify-center">
-                                        {v.image ? (
-                                          <img src={v.image} alt="" className="w-full h-full object-cover rounded" />
-                                        ) : (
-                                          <ImageIcon className="w-4 h-4 text-muted-foreground" />
-                                        )}
-                                      </div>
-                                    </td>
-                                    <td className="py-2 px-3 font-mono text-xs">{v.sku || "-"}</td>
-                                    <td className="py-2 px-3">{v.size || v.option1 || "-"}</td>
-                                    <td className="py-2 px-3">{v.color || v.option2 || "-"}</td>
-                                    <td className="py-2 px-3">₹{v.price || "-"}</td>
-                                    <td className="py-2 px-3">₹{v.offer_price || "-"}</td>
-                                    <td className="py-2 px-3">{v.stock ?? "-"}</td>
-                                    <td className="py-2 px-3">
-                                      <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => handleEditVariant(v)}>
-                                        Edit
-                                      </Button>
-                                    </td>
-                                  </>
-                                )}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </CardContent>
-                    </Card>
-                  )}
-                </>
               )}
             </TabsContent>
 
             {/* ═══════════════ Tab 3: SEO ═══════════════ */}
-            <TabsContent value="seo" className="mt-6 space-y-6">
-              {/* ─── Search Engine Preview ─── */}
+            <TabsContent value="seo" className="mt-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Search className="w-4 h-4" /> Search Engine Preview
-                  </CardTitle>
-                  <CardDescription>Preview how your product will appear in search results</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-white border border-border rounded-lg p-4 max-w-[600px]">
-                    <p className="text-[#202124] text-xs mb-1 font-normal">
-                      {seoPreviewUrl.length > 70 ? seoPreviewUrl.substring(0, 70) + "..." : seoPreviewUrl}
-                    </p>
-                    <p className="text-[#1a0dab] text-lg leading-6 font-normal hover:underline cursor-pointer mb-1">
-                      {seoPreviewTitle.length > 60 ? seoPreviewTitle.substring(0, 60) + "..." : seoPreviewTitle}
-                    </p>
-                    <p className="text-[#545454] text-sm leading-5">
-                      {seoPreviewDesc.length > 160 ? seoPreviewDesc.substring(0, 157) + "..." : seoPreviewDesc}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* ─── SEO Fields ─── */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Search Engine Optimization</CardTitle>
-                  <CardDescription>Configure SEO metadata for this product</CardDescription>
+                  <CardTitle className="text-lg">Search engine listing</CardTitle>
+                  <CardDescription>
+                    Add a title and description to see how this product might appear in a search engine listing
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Standard SEO */}
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-foreground border-b border-border pb-2">Standard SEO</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="md:col-span-2">
-                        <Label htmlFor="seo_title" className={labelClass}>SEO Title</Label>
-                        <Input id="seo_title" name="seo_title" value={seo.seo_title} onChange={handleSeoChange} placeholder="Product SEO title (50-60 chars recommended)" />
-                        <p className="text-xs text-muted-foreground mt-1">{seo.seo_title?.length || 0} characters</p>
-                      </div>
-                      <div className="md:col-span-2">
-                        <Label htmlFor="seo_description" className={labelClass}>Meta Description</Label>
-                        <Textarea id="seo_description" name="seo_description" value={seo.seo_description} onChange={handleSeoChange} rows={2} placeholder="Brief description for search results (150-160 chars)" />
-                        <p className="text-xs text-muted-foreground mt-1">{seo.seo_description?.length || 0} characters</p>
-                      </div>
-                      <div className="md:col-span-2">
-                        <Label htmlFor="keywords" className={labelClass}>Keywords</Label>
-                        <Input id="keywords" name="keywords" value={seo.keywords} onChange={handleSeoChange} placeholder="silk saree, ethnic wear, festival wear (comma-separated)" />
-                      </div>
-                      <div>
-                        <Label htmlFor="canonical_url" className={labelClass}>Canonical URL</Label>
-                        <Input id="canonical_url" name="canonical_url" value={seo.canonical_url} onChange={handleSeoChange} placeholder="https://yourstore.com/products/product-slug" />
-                      </div>
-                      <div>
-                        <Label htmlFor="meta_robots" className={labelClass}>Meta Robots</Label>
-                        <Select name="meta_robots" value={seo.meta_robots} onValueChange={(val) => setSeo((s) => ({ ...s, meta_robots: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="index,follow">Index, Follow</SelectItem>
-                            <SelectItem value="noindex,follow">No Index, Follow</SelectItem>
-                            <SelectItem value="index,nofollow">Index, No Follow</SelectItem>
-                            <SelectItem value="noindex,nofollow">No Index, No Follow</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                  {/* Search Preview */}
+                  <div>
+                    <Label className={labelClass}>Search preview</Label>
+                    <div className="mt-1.5 bg-white border border-border rounded-lg p-4 max-w-[600px]">
+                      <p className="text-[#202124] text-xs mb-1 font-normal">
+                        {seoPreviewUrl.length > 70 ? seoPreviewUrl.substring(0, 70) + "..." : seoPreviewUrl}
+                      </p>
+                      <p className="text-[#1a0dab] text-lg leading-6 font-normal hover:underline cursor-pointer mb-1">
+                        {seoPreviewTitle.length > 60 ? seoPreviewTitle.substring(0, 60) + "..." : seoPreviewTitle}
+                      </p>
+                      <p className="text-[#545454] text-sm leading-5">
+                        {seoPreviewDesc.length > 160 ? seoPreviewDesc.substring(0, 157) + "..." : seoPreviewDesc}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Open Graph */}
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-foreground border-b border-border pb-2">Open Graph (Facebook, LinkedIn)</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="md:col-span-2">
-                        <Label htmlFor="og_title" className={labelClass}>OG Title</Label>
-                        <Input id="og_title" name="og_title" value={seo.og_title} onChange={handleSeoChange} placeholder="Title for social sharing (defaults to SEO title)" />
-                      </div>
-                      <div className="md:col-span-2">
-                        <Label htmlFor="og_description" className={labelClass}>OG Description</Label>
-                        <Textarea id="og_description" name="og_description" value={seo.og_description} onChange={handleSeoChange} rows={2} placeholder="Description for social sharing" />
-                      </div>
-                      <div>
-                        <Label htmlFor="og_image" className={labelClass}>OG Image URL</Label>
-                        <Input id="og_image" name="og_image" value={seo.og_image} onChange={handleSeoChange} placeholder="https://yourstore.com/images/product-og.jpg" />
-                      </div>
-                    </div>
-                  </div>
+                  <Separator />
 
-                  {/* Twitter Card */}
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-foreground border-b border-border pb-2">Twitter Card</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="md:col-span-2">
-                        <Label htmlFor="twitter_title" className={labelClass}>Twitter Title</Label>
-                        <Input id="twitter_title" name="twitter_title" value={seo.twitter_title} onChange={handleSeoChange} placeholder="Title for Twitter sharing" />
-                      </div>
-                      <div className="md:col-span-2">
-                        <Label htmlFor="twitter_description" className={labelClass}>Twitter Description</Label>
-                        <Textarea id="twitter_description" name="twitter_description" value={seo.twitter_description} onChange={handleSeoChange} rows={2} placeholder="Description for Twitter sharing" />
-                      </div>
-                      <div>
-                        <Label htmlFor="twitter_image" className={labelClass}>Twitter Image URL</Label>
-                        <Input id="twitter_image" name="twitter_image" value={seo.twitter_image} onChange={handleSeoChange} placeholder="https://yourstore.com/images/product-twitter.jpg" />
+                  <div className="space-y-4 max-w-xl">
+                    <div>
+                      <Label htmlFor="seo_title" className={labelClass}>SEO Title</Label>
+                      <Input
+                        id="seo_title"
+                        name="seo_title"
+                        value={seo.seo_title}
+                        onChange={handleSeoChange}
+                        placeholder={form.name || "Product title"}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {seo.seo_title?.length || 0} of 70 characters used
+                      </p>
+                    </div>
+                    <div>
+                      <Label htmlFor="seo_description" className={labelClass}>Meta Description</Label>
+                      <Textarea
+                        id="seo_description"
+                        name="seo_description"
+                        value={seo.seo_description}
+                        onChange={handleSeoChange}
+                        rows={3}
+                        placeholder={form.short_description || "Brief description for search results"}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {seo.seo_description?.length || 0} of 160 characters used
+                      </p>
+                    </div>
+                    <div>
+                      <Label htmlFor="slug" className={labelClass}>URL Handle</Label>
+                      <div className="flex items-center gap-0 mt-1.5">
+                        <span className="inline-flex items-center h-10 px-3 text-sm text-muted-foreground bg-secondary/50 border border-r-0 border-border rounded-l-md whitespace-nowrap">
+                          yourstore.com/products/
+                        </span>
+                        <Input
+                          id="slug"
+                          name="slug"
+                          value={form.slug}
+                          onChange={handleSlugChange}
+                          placeholder={seoHandle}
+                          className="rounded-l-none"
+                        />
                       </div>
                     </div>
                   </div>
@@ -1098,7 +1201,7 @@ export default function AddProduct() {
 
               {/* Category */}
               <div>
-                <Label className={labelClass}>Category</Label>
+                <Label className={labelClass}>Category *</Label>
                 <div className="space-y-2">
                   <Select name="category_id" value={form.category_id} onValueChange={handleMainChange} required>
                     <SelectTrigger><SelectValue placeholder="Main category" /></SelectTrigger>

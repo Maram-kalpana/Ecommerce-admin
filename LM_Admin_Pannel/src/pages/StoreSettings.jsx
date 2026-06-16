@@ -3,30 +3,46 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Store, Shield, FileText, Phone, Loader2, AlertCircle } from "lucide-react";
+import { Shield, FileText, Phone, Loader2, AlertCircle } from "lucide-react";
 import { getSettings, updateSettingsGroup } from "@/services/settingsService";
+import { getAboutContent, updateAboutContent } from "@/services/contentService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const storeSections = [
-  { id: "store-profile", label: "Store Profile", icon: Store },
+  { id: "about", label: "About Us Page", icon: FileText },
   { id: "privacy", label: "Privacy Policy", icon: Shield },
   { id: "terms", label: "Terms & Security", icon: FileText },
   { id: "contact", label: "Contact Page", icon: Phone },
 ];
 
 const emptyStore = {
-  storeName: "", email: "", phone: "", logoUrl: "", logoSize: 36,
-  address: "", privacyPolicy: "", termsContent: "", contactPage: "",
-  supportEmail: "", whatsapp: "", location: "", mapLocation: "",
+  storeName: "",
+  email: "",
+  phone: "",
+  logoUrl: "",
+  logoSize: 80,
+  address: "",
+  aboutHeading: "",
+  aboutSubheading: "",
+  aboutContent: "",
+  aboutButtonLabel: "",
+  aboutButtonLink: "",
+  privacyPolicy: "",
+  termsContent: "",
+  contactPage: "",
+  supportEmail: "",
+  whatsapp: "",
+  location: "",
+  mapLocation: "",
 };
 
 export default function StoreSettings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSection, setActiveSection] = useState(
-    () => searchParams.get("section") || "store-profile"
+    () => searchParams.get("section") || "about"
   );
   const queryClient = useQueryClient();
   const [store, setStore] = useState(emptyStore);
@@ -39,6 +55,11 @@ export default function StoreSettings() {
     },
   });
 
+  const { data: aboutData, isLoading: aboutLoading } = useQuery({
+    queryKey: ["aboutContent"],
+    queryFn: getAboutContent,
+  });
+
   // Map backend nested settings → flat store object once loaded
   useEffect(() => {
     if (!settings || Object.keys(settings).length === 0) return;
@@ -48,7 +69,7 @@ export default function StoreSettings() {
       email: s.store?.email?.value ?? "",
       phone: s.store?.phone?.value ?? "",
       logoUrl: s.store?.logoUrl?.value ?? "",
-      logoSize: s.store?.logoSize?.value ?? 36,
+      logoSize: s.store?.logoSize?.value ?? 80,
       address: s.store?.address?.value ?? "",
       privacyPolicy: s.privacy?.privacyPolicy?.value ?? "",
       termsContent: s.terms?.termsContent?.value ?? "",
@@ -59,6 +80,18 @@ export default function StoreSettings() {
       mapLocation: s.store?.mapLocation?.value ?? "",
     });
   }, [settings]);
+
+  useEffect(() => {
+    if (!aboutData) return;
+    setStore((prev) => ({
+      ...prev,
+      aboutHeading: aboutData.heading || "",
+      aboutSubheading: aboutData.subheading || "",
+      aboutContent: aboutData.content || "",
+      aboutButtonLabel: aboutData.buttonLabel || "",
+      aboutButtonLink: aboutData.buttonLink || "",
+    }));
+  }, [aboutData]);
 
   useEffect(() => {
     const section = searchParams.get("section");
@@ -104,6 +137,17 @@ export default function StoreSettings() {
   const handleSaveContent = (group, data) => {
     saveMutation.mutate({ group, data });
   };
+
+  const aboutMutation = useMutation({
+    mutationFn: updateAboutContent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["aboutContent"] });
+      toast.success("About Us content saved successfully!");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || err.message || "Failed to save About Us content");
+    },
+  });
 
   if (isLoading) {
     return (
@@ -155,35 +199,73 @@ export default function StoreSettings() {
           animate={{ opacity: 1, x: 0 }}
           className="bg-card rounded-xl border border-border p-6 space-y-6"
         >
-          {activeSection === "store-profile" && (
+          {activeSection === "about" && (
             <>
-              <h2 className="font-heading font-semibold text-lg text-foreground">Store Profile</h2>
-              <div className="space-y-4 max-w-lg">
-                <div>
-                  <Label>Store Name</Label>
-                  <Input value={store.storeName} onChange={(e) => setStore({ ...store, storeName: e.target.value })} className="mt-1.5" />
+              <h2 className="font-heading font-semibold text-lg text-foreground">About Us Page</h2>
+              <p className="text-sm text-muted-foreground">Update your About Us content.</p>
+              <div className="space-y-4 max-w-3xl mt-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Heading</Label>
+                    <Input
+                      value={store.aboutHeading}
+                      onChange={(e) => setStore({ ...store, aboutHeading: e.target.value })}
+                      className="mt-1.5"
+                      placeholder="Our Story"
+                    />
+                  </div>
+                  <div>
+                    <Label>Subheading</Label>
+                    <Input
+                      value={store.aboutSubheading}
+                      onChange={(e) => setStore({ ...store, aboutSubheading: e.target.value })}
+                      className="mt-1.5"
+                      placeholder="The Essence of Queens"
+                    />
+                  </div>
                 </div>
                 <div>
-                  <Label>Email</Label>
-                  <Input type="email" value={store.email} onChange={(e) => setStore({ ...store, email: e.target.value })} className="mt-1.5" />
+                  <Label>Content</Label>
+                  <Textarea
+                    value={store.aboutContent}
+                    onChange={(e) => setStore({ ...store, aboutContent: e.target.value })}
+                    rows={6}
+                    className="mt-1.5"
+                    placeholder="At Queens, we believe in harmoniously blending tradition with contemporary aesthetics..."
+                  />
                 </div>
-                <div>
-                  <Label>Phone</Label>
-                  <Input value={store.phone} onChange={(e) => setStore({ ...store, phone: e.target.value })} className="mt-1.5" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Button Label</Label>
+                    <Input
+                      value={store.aboutButtonLabel}
+                      onChange={(e) => setStore({ ...store, aboutButtonLabel: e.target.value })}
+                      className="mt-1.5"
+                      placeholder="Learn More"
+                    />
+                  </div>
+                  <div>
+                    <Label>Button Link</Label>
+                    <Input
+                      value={store.aboutButtonLink}
+                      onChange={(e) => setStore({ ...store, aboutButtonLink: e.target.value })}
+                      className="mt-1.5"
+                      placeholder="https://yourwebsite.com/pages/about"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label>Logo URL</Label>
-                  <Input value={store.logoUrl} onChange={(e) => setStore({ ...store, logoUrl: e.target.value })} placeholder="https://..." className="mt-1.5" />
-                  {store.logoUrl && (
-                    <img src={store.logoUrl} alt="Logo preview" style={{ width: store.logoSize || 36, height: store.logoSize || 36 }} className="rounded-lg object-contain border border-border mt-2" />
-                  )}
-                </div>
-                <div>
-                  <Label>Address</Label>
-                  <Textarea value={store.address} onChange={(e) => setStore({ ...store, address: e.target.value })} rows={3} className="mt-1.5" />
-                </div>
-                <Button onClick={handleSaveStore} disabled={saveMutation.isPending}>
-                  {saveMutation.isPending ? "Saving..." : "Save Store Profile"}
+                <Button
+                  className="mt-2 bg-orange-500 hover:bg-orange-600 text-white"
+                  onClick={() => aboutMutation.mutate({
+                    heading: store.aboutHeading,
+                    subheading: store.aboutSubheading,
+                    content: store.aboutContent,
+                    buttonLabel: store.aboutButtonLabel,
+                    buttonLink: store.aboutButtonLink,
+                  })}
+                  disabled={aboutMutation.isPending || aboutLoading}
+                >
+                  {aboutMutation.isPending ? "Saving..." : "Save About Us Content"}
                 </Button>
               </div>
             </>

@@ -6,9 +6,6 @@ import { getBanners, createBanner, updateBanner, deleteBanner } from "@/services
 
 const emptyForm = {
   title: "",
-  imageUrl: "",
-  offerText: "",
-  status: "Active",
 };
 
 export default function Gallery() {
@@ -40,6 +37,7 @@ export default function Gallery() {
   });
 
   const [form, setForm] = useState(emptyForm);
+  const [imageFile, setImageFile] = useState(null);
   const [editing, setEditing] = useState(null);
   const [openModal, setOpenModal] = useState(false);
 
@@ -50,12 +48,11 @@ export default function Gallery() {
       return toast.error("Enter banner title.");
     }
 
-    const payload = {
-      title: form.title,
-      image_url: form.imageUrl,
-      offer_text: form.offerText,
-      status: form.status,
-    };
+    const payload = new FormData();
+    payload.append("title", form.title);
+    if (imageFile) {
+      payload.append("image", imageFile);
+    }
 
     if (editing) {
       updateMutation.mutate({ id: editing, data: payload });
@@ -65,12 +62,14 @@ export default function Gallery() {
     }
 
     setForm(emptyForm);
+    setImageFile(null);
     setOpenModal(false);
   };
 
   const handleAddClick = () => {
     setEditing(null);
     setForm(emptyForm);
+    setImageFile(null);
     setOpenModal(true);
   };
 
@@ -78,10 +77,8 @@ export default function Gallery() {
     setEditing(banner.id);
     setForm({
       title: banner.title || "",
-      imageUrl: banner.image_url || banner.imageUrl || "",
-      offerText: banner.offer_text || banner.offerText || "",
-      status: banner.status || "Active",
     });
+    setImageFile(null);
     setOpenModal(true);
   };
 
@@ -95,6 +92,7 @@ export default function Gallery() {
     setOpenModal(false);
     setEditing(null);
     setForm(emptyForm);
+    setImageFile(null);
   };
 
   const inputClass =
@@ -157,26 +155,9 @@ export default function Gallery() {
               )}
 
               <div className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-foreground">
-                      {banner.title}
-                    </h3>
-                    <p className="text-sm text-primary mt-1">
-                      {banner.offer_text || banner.offerText}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      banner.status === "Active"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {banner.status}
-                  </span>
-                </div>
+                <h3 className="font-semibold text-foreground">
+                  {banner.title}
+                </h3>
 
                 <div className="flex gap-2 mt-3">
                   <button
@@ -244,48 +225,23 @@ export default function Gallery() {
                 />
               </div>
 
-              <div>
-                <label className="text-sm font-medium block mb-1">
-                  Status
-                </label>
-                <select
-                  value={form.status}
-                  onChange={(e) =>
-                    setForm({ ...form, status: e.target.value })
-                  }
-                  className={`w-full ${inputClass}`}
-                >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-              </div>
-
               <div className="sm:col-span-2">
                 <label className="text-sm font-medium block mb-1">
-                  Banner Image URL
+                  Banner Image *
                 </label>
-                <input
-                  value={form.imageUrl}
-                  onChange={(e) =>
-                    setForm({ ...form, imageUrl: e.target.value })
-                  }
-                  className={`w-full ${inputClass}`}
-                  placeholder="https://..."
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="text-sm font-medium block mb-1">
-                  Offer Text
-                </label>
-                <input
-                  value={form.offerText}
-                  onChange={(e) =>
-                    setForm({ ...form, offerText: e.target.value })
-                  }
-                  className={`w-full ${inputClass}`}
-                  placeholder="Up to 40% OFF on Sarees"
-                />
+                <div className="flex items-center gap-3">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                    className="text-sm"
+                  />
+                  {(editing && (banners.find((b) => b.id === editing)?.image_url || banners.find((b) => b.id === editing)?.imageUrl)) && !imageFile && (
+                    <span className="text-xs text-muted-foreground">
+                      Existing image will be kept if you don’t upload a new one
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="sm:col-span-2 flex justify-end gap-2 pt-2">

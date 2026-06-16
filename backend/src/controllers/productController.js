@@ -1,8 +1,109 @@
-import { query } from "../config/db.js";
+import { query, getConnection } from "../config/db.js";
 import { generateSlug, generateUniqueSlug } from "../helpers/slugHelper.js";
 import { generateSKU, calculateDiscount } from "../helpers/generateHelper.js";
 import { successResponse, errorResponse, paginatedResponse } from "../helpers/responseHelper.js";
 import logger from "../config/logger.js";
+
+const parseJsonField = (value) => {
+  if (value == null || value === "") return null;
+  if (typeof value === "object") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+const normalizeSpecifications = (specifications) => {
+  if (!specifications) return null;
+  return typeof specifications === "string" ? specifications : JSON.stringify(specifications);
+};
+
+const cartesianCombinations = (options) => {
+  if (!options?.length) return [];
+  return options.reduce(
+    (acc, opt) => {
+      const values = Array.isArray(opt.option_values)
+        ? opt.option_values
+        : parseJsonField(opt.option_values) || [];
+      return acc.flatMap((combo) =>
+        values.map((v) => [...combo, { name: opt.option_name, value: v }])
+      );
+    },
+    [[]]
+  );
+};
+
+async function saveVariantOptionsAndVariants(conn, productId, variantOptions, variants, price, offerPrice) {
+  const options = parseJsonField(variantOptions) || variantOptions;
+  if (!options?.length) return;
+
+  await conn.execute("DELETE FROM product_variant_options WHERE product_id = ?", [productId]);
+  await conn.execute("DELETE FROM product_variants WHERE product_id = ?", [productId]);
+
+  for (let i = 0; i < options.length; i++) {
+    const opt = options[i];
+    const values = Array.isArray(opt.option_values)
+      ? opt.option_values
+      : parseJsonField(opt.option_values) || [];
+    await conn.execute(
+      "INSERT INTO product_variant_options (product_id, option_name, option_values, sort_order) VALUES (?, ?, ?, ?)",
+      [productId, opt.option_name, JSON.stringify(values), opt.sort_order ?? i]
+    );
+  }
+
+  let variantRows = parseJsonField(variants) || variants || [];
+  if (!variantRows.length) {
+    const combos = cartesianCombinations(options);
+    variantRows = combos.map((combo, i) => ({
+      options: combo,
+      sku: `VAR-${productId}-${String(i).padStart(3, "0")}`,
+      price,
+      offer_price: offerPrice,
+      stock: 0,
+    }));
+  }
+
+  for (let i = 0; i < variantRows.length; i++) {
+    const v = variantRows[i];
+    const opts = v.options || [];
+    const size = opts[0]?.value || v.size || null;
+    const color = opts[1]?.value || v.color || null;
+    await conn.execute(
+      "INSERT INTO product_variants (product_id, sku, size, color, price, offer_price, stock, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'active')",
+      [
+        productId,
+        v.sku || `VAR-${productId}-${String(i).padStart(3, "0")}`,
+        size,
+        color,
+        v.price ?? price ?? 0,
+        v.offer_price ?? offerPrice ?? 0,
+        v.stock ?? 0,
+      ]
+    );
+  }
+}
+
+async function saveProductSeoData(conn, productId, seoData) {
+  const seo = parseJsonField(seoData) || seoData;
+  if (!seo) return;
+
+  const { seo_title, seo_description } = seo;
+  if (!seo_title && !seo_description) return;
+
+  const [existing] = await conn.execute("SELECT id FROM product_seo WHERE product_id = ?", [productId]);
+  if (existing.length) {
+    await conn.execute(
+      "UPDATE product_seo SET seo_title = ?, seo_description = ? WHERE product_id = ?",
+      [seo_title || null, seo_description || null, productId]
+    );
+  } else {
+    await conn.execute(
+      "INSERT INTO product_seo (product_id, seo_title, seo_description) VALUES (?, ?, ?)",
+      [productId, seo_title || null, seo_description || null]
+    );
+  }
+}
 
 const checkProductSlug = async (slug, excludeId = null) => {
   let sql = "SELECT id FROM products WHERE slug = ? AND deleted_at IS NULL";
@@ -151,30 +252,37 @@ export const getProductBySlug = async (req, res) => {
 // @desc    Create product
 // @route   POST /api/products
 export const createProduct = async (req, res) => {
+  const conn = await getConnection();
   try {
     const {
-      name, category_id, sub_category_id, child_category_id,
+      name, slug: slugInput, category_id, sub_category_id, child_category_id,
       brand, price, offer_price, cost_price, stock,
       size, color, material, fabric, occasion, weight,
       short_description, long_description, specifications, tags,
       video_url, gst_percent, shipping_charge,
       is_featured, is_trending, is_best_seller, is_new_arrival, status,
       meta_title, meta_description, meta_keywords,
+      variant_options, variants, seo_data,
     } = req.body;
 
-    const slug = await generateUniqueSlug(checkProductSlug, name);
+    const slug = slugInput?.trim()
+      ? await generateUniqueSlug(checkProductSlug, slugInput.trim())
+      : await generateUniqueSlug(checkProductSlug, name);
     const sku = generateSKU(category_id ? "cat" : "gen", name, Date.now());
     const discount = calculateDiscount(parseFloat(price), parseFloat(offer_price));
     const low_stock_threshold = 5;
+    const specs = normalizeSpecifications(specifications);
 
-    const result = await query(
+    await conn.beginTransaction();
+
+    const [result] = await conn.execute(
       `INSERT INTO products (name, slug, sku, category_id, sub_category_id, child_category_id, brand, price, offer_price, discount_percentage, cost_price, stock, low_stock_threshold, size, color, material, fabric, occasion, weight, short_description, long_description, specifications, tags, video_url, gst_percent, shipping_charge, is_featured, is_trending, is_best_seller, is_new_arrival, status, meta_title, meta_description, meta_keywords, created_by, updated_by) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         name, slug, sku, category_id || null, sub_category_id || null, child_category_id || null,
         brand || null, price || 0, offer_price || 0, discount, cost_price || 0, stock || 0, low_stock_threshold,
         size || null, color || null, material || null, fabric || null, occasion || null, weight || null,
-        short_description || null, long_description || null, specifications ? JSON.stringify(specifications) : null, tags || null,
+        short_description || null, long_description || null, specs, tags || null,
         video_url || null, gst_percent || 0, shipping_charge || 0,
         is_featured || 0, is_trending || 0, is_best_seller || 0, is_new_arrival || 0, status || "draft",
         meta_title || null, meta_description || null, meta_keywords || null,
@@ -182,64 +290,86 @@ export const createProduct = async (req, res) => {
       ]
     );
 
-    // Create inventory record
-    await query("INSERT INTO inventory (product_id, quantity, available_quantity, low_stock_threshold) VALUES (?, ?, ?, ?)", [result.insertId, stock || 0, stock || 0, low_stock_threshold]);
+    const productId = result.insertId;
 
-    // Handle images
+    await conn.execute(
+      "INSERT INTO inventory (product_id, quantity, available_quantity, low_stock_threshold) VALUES (?, ?, ?, ?)",
+      [productId, stock || 0, stock || 0, low_stock_threshold]
+    );
+
     if (req.files && req.files.length > 0) {
-      const imageValues = req.files.map((file, index) => [
-        result.insertId,
-        `uploads/products/${file.filename}`,
-        index === 0 ? "thumbnail" : "gallery",
-        index,
-      ]);
-      for (const vals of imageValues) {
-        await query("INSERT INTO product_images (product_id, image, image_type, sort_order) VALUES (?, ?, ?, ?)", vals);
+      for (let index = 0; index < req.files.length; index++) {
+        const file = req.files[index];
+        await conn.execute(
+          "INSERT INTO product_images (product_id, image, image_type, sort_order) VALUES (?, ?, ?, ?)",
+          [productId, `uploads/products/${file.filename}`, index === 0 ? "thumbnail" : "gallery", index]
+        );
       }
+    } else if (req.body.thumbnail) {
+      await conn.execute(
+        "INSERT INTO product_images (product_id, image, image_type, sort_order) VALUES (?, ?, 'thumbnail', 0)",
+        [productId, req.body.thumbnail]
+      );
     }
 
-    // Handle thumbnail from body
-    if (req.body.thumbnail && (!req.files || req.files.length === 0)) {
-      await query("INSERT INTO product_images (product_id, image, image_type, sort_order) VALUES (?, ?, 'thumbnail', 0)", [result.insertId, req.body.thumbnail]);
+    if (variant_options) {
+      await saveVariantOptionsAndVariants(conn, productId, variant_options, variants, price, offer_price);
     }
 
-    const product = await query("SELECT * FROM products WHERE id = ?", [result.insertId]);
+    if (seo_data) {
+      await saveProductSeoData(conn, productId, seo_data);
+    }
+
+    await conn.commit();
+
+    const product = await query("SELECT * FROM products WHERE id = ?", [productId]);
     return successResponse(res, product[0], "Product created successfully", 201);
   } catch (error) {
+    await conn.rollback();
     logger.error("Create product error:", error);
-    return errorResponse(res, "Failed to create product", 500);
+    return errorResponse(res, process.env.NODE_ENV === "development" ? error.message : "Failed to create product", 500);
+  } finally {
+    conn.release();
   }
 };
 
 // @desc    Update product
 // @route   PUT /api/products/:id
 export const updateProduct = async (req, res) => {
+  const conn = await getConnection();
   try {
     const productId = req.params.id;
     const existing = await query("SELECT * FROM products WHERE id = ? AND deleted_at IS NULL", [productId]);
     if (!existing.length) return errorResponse(res, "Product not found", 404);
 
     const {
-      name, category_id, sub_category_id, child_category_id,
+      name, slug: slugInput, category_id, sub_category_id, child_category_id,
       brand, price, offer_price, cost_price, stock,
       size, color, material, fabric, occasion, weight,
       short_description, long_description, specifications, tags,
       video_url, gst_percent, shipping_charge,
       is_featured, is_trending, is_best_seller, is_new_arrival, status,
       meta_title, meta_description, meta_keywords,
+      variant_options, variants, seo_data,
     } = req.body;
 
     let slug = existing[0].slug;
-    if (name && name !== existing[0].name) {
+    if (slugInput?.trim()) {
+      slug = await generateUniqueSlug(checkProductSlug, slugInput.trim(), productId);
+    } else if (name && name !== existing[0].name) {
       slug = await generateUniqueSlug(checkProductSlug, name, productId);
     }
 
-    const discount = calculateDiscount(
-      parseFloat(price || existing[0].price),
-      parseFloat(offer_price || existing[0].offer_price)
-    );
+    const finalPrice = price || existing[0].price;
+    const finalOfferPrice = offer_price !== undefined ? offer_price : existing[0].offer_price;
+    const discount = calculateDiscount(parseFloat(finalPrice), parseFloat(finalOfferPrice));
+    const specs = specifications !== undefined
+      ? normalizeSpecifications(specifications)
+      : existing[0].specifications;
 
-    await query(
+    await conn.beginTransaction();
+
+    await conn.execute(
       `UPDATE products SET 
         name = ?, slug = ?, category_id = ?, sub_category_id = ?, child_category_id = ?,
         brand = ?, price = ?, offer_price = ?, discount_percentage = ?, cost_price = ?,
@@ -255,7 +385,7 @@ export const updateProduct = async (req, res) => {
         sub_category_id !== undefined ? sub_category_id : existing[0].sub_category_id,
         child_category_id !== undefined ? child_category_id : existing[0].child_category_id,
         brand !== undefined ? brand : existing[0].brand,
-        price || existing[0].price, offer_price !== undefined ? offer_price : existing[0].offer_price,
+        finalPrice, finalOfferPrice,
         discount, cost_price !== undefined ? cost_price : existing[0].cost_price,
         stock !== undefined ? stock : existing[0].stock,
         size !== undefined ? size : existing[0].size,
@@ -266,7 +396,7 @@ export const updateProduct = async (req, res) => {
         weight !== undefined ? weight : existing[0].weight,
         short_description !== undefined ? short_description : existing[0].short_description,
         long_description !== undefined ? long_description : existing[0].long_description,
-        specifications ? JSON.stringify(specifications) : existing[0].specifications,
+        specs,
         tags !== undefined ? tags : existing[0].tags,
         video_url !== undefined ? video_url : existing[0].video_url,
         gst_percent !== undefined ? gst_percent : existing[0].gst_percent,
@@ -283,27 +413,41 @@ export const updateProduct = async (req, res) => {
       ]
     );
 
-    // Update inventory
     if (stock !== undefined) {
-      await query("UPDATE inventory SET quantity = ?, available_quantity = ? WHERE product_id = ?", [stock, stock, productId]);
+      await conn.execute(
+        "UPDATE inventory SET quantity = ?, available_quantity = ? WHERE product_id = ?",
+        [stock, stock, productId]
+      );
     }
 
-    // Handle images
     if (req.files && req.files.length > 0) {
-      const startOrder = req.body.thumbnail ? 1 : 0;
       for (let i = 0; i < req.files.length; i++) {
-        await query(
+        const imageType = i === 0 && !existing[0].thumbnail ? "thumbnail" : "gallery";
+        await conn.execute(
           "INSERT INTO product_images (product_id, image, image_type, sort_order) VALUES (?, ?, ?, ?)",
-          [productId, `uploads/products/${req.files[i].filename}`, "gallery", startOrder + i]
+          [productId, `uploads/products/${req.files[i].filename}`, imageType, i]
         );
       }
     }
 
+    if (variant_options) {
+      await saveVariantOptionsAndVariants(conn, productId, variant_options, variants, finalPrice, finalOfferPrice);
+    }
+
+    if (seo_data) {
+      await saveProductSeoData(conn, productId, seo_data);
+    }
+
+    await conn.commit();
+
     const product = await query("SELECT * FROM products WHERE id = ?", [productId]);
     return successResponse(res, product[0], "Product updated successfully");
   } catch (error) {
+    await conn.rollback();
     logger.error("Update product error:", error);
-    return errorResponse(res, "Failed to update product", 500);
+    return errorResponse(res, process.env.NODE_ENV === "development" ? error.message : "Failed to update product", 500);
+  } finally {
+    conn.release();
   }
 };
 

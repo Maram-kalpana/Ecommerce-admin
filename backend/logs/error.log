@@ -399,3 +399,4 @@
     at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
     at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
     at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-16 10:01:16 [ERROR]: MySQL database connection failed: 

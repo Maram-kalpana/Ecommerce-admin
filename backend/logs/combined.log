@@ -864,3 +864,75 @@
     at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
     at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
 2026-06-15 18:27:07 [INFO]: GET /api/health 
+2026-06-16 10:01:16 [ERROR]: MySQL database connection failed: 
+2026-06-16 10:02:00 [INFO]: MySQL database connected successfully 
+2026-06-16 10:02:00 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-16 10:02:00 [INFO]:   Environment: development 
+2026-06-16 10:02:00 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-16 10:02:00 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-16 10:03:14 [INFO]: GET /api/settings 
+2026-06-16 10:03:14 [INFO]: GET /api/auth/profile 
+2026-06-16 10:03:14 [INFO]: GET /api/dashboard/stats 
+2026-06-16 10:03:14 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 10:03:14 [INFO]: GET /api/products?limit=100 
+2026-06-16 10:03:33 [INFO]: POST /api/auth/login 
+2026-06-16 10:03:33 [INFO]: GET /api/settings 
+2026-06-16 10:03:33 [INFO]: GET /api/auth/profile 
+2026-06-16 10:03:33 [INFO]: GET /api/dashboard/stats 
+2026-06-16 10:03:33 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 10:03:33 [INFO]: GET /api/products?limit=100 
+2026-06-16 10:03:39 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 10:03:39 [INFO]: GET /api/collections 
+2026-06-16 11:48:57 [INFO]: MySQL database connected successfully 
+2026-06-16 11:48:57 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-16 11:48:57 [INFO]:   Environment: development 
+2026-06-16 11:48:57 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-16 11:48:57 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-16 11:49:45 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 11:49:45 [INFO]: GET /api/dashboard/stats 
+2026-06-16 11:49:45 [INFO]: GET /api/settings 
+2026-06-16 11:49:45 [INFO]: GET /api/auth/profile 
+2026-06-16 11:49:45 [INFO]: GET /api/products?limit=100 
+2026-06-16 11:49:50 [INFO]: GET /api/settings 
+2026-06-16 11:49:50 [INFO]: GET /api/auth/profile 
+2026-06-16 11:49:50 [INFO]: GET /api/dashboard/stats 
+2026-06-16 11:49:50 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 11:49:50 [INFO]: GET /api/products?limit=100 
+2026-06-16 11:50:05 [INFO]: POST /api/auth/login 
+2026-06-16 11:50:05 [INFO]: GET /api/settings 
+2026-06-16 11:50:05 [INFO]: GET /api/auth/profile 
+2026-06-16 11:50:05 [INFO]: GET /api/dashboard/stats 
+2026-06-16 11:50:05 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-16 11:50:05 [INFO]: GET /api/products?limit=100 
+2026-06-16 11:50:11 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 11:50:11 [INFO]: GET /api/collections 
+2026-06-16 11:56:39 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 11:56:39 [INFO]: GET /api/collections 
+2026-06-16 11:57:25 [INFO]: POST /api/products 
+2026-06-16 11:57:47 [INFO]: POST /api/products 
+2026-06-16 11:58:34 [INFO]: POST /api/products 
+2026-06-16 11:59:37 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 11:59:37 [INFO]: GET /api/collections 
+2026-06-16 11:59:53 [INFO]: POST /api/products 
+2026-06-16 11:59:54 [INFO]: PUT /api/products/13/seo 
+2026-06-16 11:59:54 [INFO]: GET /api/products?limit=1000 
+2026-06-16 11:59:54 [INFO]: GET /uploads/products/1781591393926-830532075.png 
+2026-06-16 12:06:14 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 12:06:14 [INFO]: GET /api/collections 
+2026-06-16 12:12:22 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 12:12:22 [INFO]: GET /api/collections 
+2026-06-16 12:18:16 [INFO]: GET /api/categories/hierarchy 
+2026-06-16 12:18:16 [INFO]: GET /api/collections 
+2026-06-16 12:25:03 [INFO]: GET /api/banners 
+2026-06-16 12:25:30 [INFO]: GET /api/orders 
+2026-06-16 12:25:53 [INFO]: GET /api/coupons 
+2026-06-16 12:26:07 [INFO]: GET /api/settings 
+2026-06-16 12:26:18 [INFO]: GET /api/auth/profile 
+2026-06-16 12:26:18 [INFO]: GET /api/banners 
+2026-06-16 12:27:36 [INFO]: GET /api/settings 
+2026-06-16 12:37:22 [INFO]: GET /api/settings 
+2026-06-16 12:40:48 [INFO]: GET /api/auth/profile 
+2026-06-16 12:40:48 [INFO]: GET /api/settings 
+2026-06-16 12:45:54 [INFO]: GET /api/settings 
+2026-06-16 12:45:54 [INFO]: GET /api/content/about 
+2026-06-16 12:46:44 [INFO]: GET /api/content/about 
