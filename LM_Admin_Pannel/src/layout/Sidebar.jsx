@@ -4,7 +4,8 @@ import { useSidebar } from "./SidebarContext";
 import {
   LayoutDashboard, Package, Plus, List, FolderTree, Layers,
   ShoppingCart, Users, Tag, Star, Image, Settings,
-  ChevronLeft, ChevronRight, ChevronDown, Shirt, Sparkles, Store, UserCog,
+  ChevronLeft, ChevronRight,ChevronDown, Shirt, Sparkles, Store, UserCog,
+  FileText,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -44,8 +45,8 @@ const navGroups = [
       { label: "Orders", icon: ShoppingCart, path: "/orders" },
       { label: "Customers", icon: Users, path: "/customers" },
       { label: "Offers / Coupons", icon: Tag, path: "/offers" },
-      { label: "Reviews", icon: Star, path: "/reviews" },
       { label: "Gallery / Banners", icon: Image, path: "/gallery" },
+      { label: "Conditions", icon: FileText, path: "/conditions" },
     ],
   },
    {

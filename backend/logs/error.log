@@ -420,3 +420,291 @@
 2026-06-17 10:54:46 [ERROR]: Update product error: Cannot add or update a child row: a foreign key constraint fails (`lms`.`products`, CONSTRAINT `products_ibfk_3` FOREIGN KEY (`child_category_id`) REFERENCES `child_categories` (`id`) ON DELETE SET NULL) Error: Cannot add or update a child row: a foreign key constraint fails (`lms`.`products`, CONSTRAINT `products_ibfk_3` FOREIGN KEY (`child_category_id`) REFERENCES `child_categories` (`id`) ON DELETE SET NULL)
     at updateProduct (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/productController.js:372:16)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-17 12:14:51 [ERROR]: Port 5000 is already in use. Please stop the other process or change PORT in .env 
+2026-06-17 12:16:34 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:34 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:34 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:34 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:35 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:35 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:35 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:35 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:37 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:38 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:41 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:41 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:43 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:43 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:50 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:16:51 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:14 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:15 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:23 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:24 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:29 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:30 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:39 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:40 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:47 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:17:48 [ERROR]: Error: Origin http://localhost:8081 not allowed by CORS
+    at origin (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/server.js:59:16)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\cors\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:328:13)
+    at C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:286:9
+    at router.process_params (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Dell\Downloads\LM\LM\backend\node_modules\express\lib\router\index.js:280:10)
+    at internalNext (file:///C:/Users/Dell/Downloads/LM/LM/backend/node_modules/helmet/index.mjs:527:6) 
+2026-06-17 12:40:58 [ERROR]: Port 5000 is already in use. Please stop the other process or change PORT in .env 

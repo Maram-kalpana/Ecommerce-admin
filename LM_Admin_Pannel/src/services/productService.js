@@ -4,19 +4,9 @@ export const getProducts = (params = {}) => api.get("/products", { params });
 
 export const getProduct = (id) => api.get(`/products/${id}`);
 
-export const createProduct = (data) => {
-  const isFormData = data instanceof FormData;
-  return api.post("/products", data, {
-    headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
-  });
-};
+export const createProduct = (data) => api.post("/products", data);
 
-export const updateProduct = (id, data) => {
-  const isFormData = data instanceof FormData;
-  return api.put(`/products/${id}`, data, {
-    headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
-  });
-};
+export const updateProduct = (id, data) => api.put(`/products/${id}`, data);
 
 export const deleteProduct = (id) => api.delete(`/products/${id}`);
 

@@ -34,8 +34,13 @@ export const uploadSettingsImage = async (file, folder = "settings") => {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("folder", folder);
-  const res = await api.post("/media/upload", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const res = await api.post("/media/upload", formData);
   return res.data?.url || "";
 };
+
+export const getContentPage = (pageKey) => api.get(`/content/${pageKey}`);
+
+export const updateContentPage = (pageKey, data) => api.put(`/content/${pageKey}`, data);
+
+export const testEmailSettings = (data) => api.post("/settings/test-email", data);
+export const testShiprocketConnection = (data) => api.post("/settings/test-shiprocket", data);

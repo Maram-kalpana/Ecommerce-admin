@@ -6,6 +6,5 @@ export * as orderService from "./orderService";
 export * as settingsService from "./settingsService";
 export * as bannerService from "./bannerService";
 export * as couponService from "./couponService";
-export * as reviewService from "./reviewService";
 export * as customerService from "./customerService";
 export * as collectionService from "./collectionService";

@@ -2,28 +2,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Save } from "lucide-react";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
-import AboutUsPageBuilder, { resolveImageUrl } from "@/components/AboutUsPageBuilder";
+import { Loader2, Save, Send, Link } from "lucide-react";
+import { resolveImageUrl } from "@/components/AboutUsPageBuilder";
 import {
   getStoreInformation,
   updateStoreInformation,
-  getAboutUsSettings,
-  updateAboutUsSettings,
-  getPrivacyPolicySettings,
-  updatePrivacyPolicySettings,
-  getTermsConditionsSettings,
-  updateTermsConditionsSettings,
-  getContactPageSettings,
-  updateContactPageSettings,
   uploadSettingsImage,
+  getSettingsByGroup,
+  updateSettingsGroup,
+  testEmailSettings,
+  testShiprocketConnection,
 } from "@/services/settingsService";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -36,14 +31,7 @@ import {
 const TAB_FROM_PARAM = {
   "store-information": "store-information",
   "store-profile": "store-information",
-  about: "about-us",
-  "about-us": "about-us",
-  privacy: "privacy-policy",
-  "privacy-policy": "privacy-policy",
-  terms: "terms-conditions",
-  "terms-conditions": "terms-conditions",
-  contact: "contact-page",
-  "contact-page": "contact-page",
+  "integrations": "integrations",
 };
 
 function resolveTabFromParams(searchParams) {
@@ -53,35 +41,10 @@ function resolveTabFromParams(searchParams) {
 
 const TABS = [
   { id: "store-information", label: "Store Information" },
-  { id: "about-us", label: "About Us" },
-  { id: "privacy-policy", label: "Privacy Policy" },
-  { id: "terms-conditions", label: "Terms & Conditions" },
-  { id: "contact-page", label: "Contact Page" },
+  { id: "integrations", label: "Integrations" },
 ];
 
 const GST_TYPES = ["Regular", "Composition", "Unregistered", "SEZ", "Export"];
-
-const quillModules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ list: "ordered" }, { list: "bullet" }],
-    ["blockquote", "link"],
-    ["clean"],
-  ],
-};
-
-const quillFormats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "bullet",
-  "blockquote",
-  "link",
-];
 
 const EMPTY_STORE = {
   companyName: "",
@@ -107,17 +70,43 @@ const EMPTY_STORE = {
   storeBanner: "",
 };
 
-const EMPTY_PRIVACY = { title: "", content: "" };
-const EMPTY_TERMS = { title: "", content: "" };
-const EMPTY_CONTACT = {
-  pageTitle: "",
-  contactHeading: "",
-  contactDescription: "",
-  phoneNumber: "",
-  emailAddress: "",
-  address: "",
-  googleMapsEmbedUrl: "",
-  supportHours: "",
+const EMPTY_INTEGRATIONS = {
+  // Razorpay
+  razorpay_key_id: "",
+  razorpay_key_secret: "",
+  razorpay_enabled: false,
+
+  // Stripe
+  stripe_publishable_key: "",
+  stripe_secret_key: "",
+  stripe_enabled: false,
+
+  // COD
+  cod_enabled: false,
+
+  // Shiprocket
+  shiprocket_email: "",
+  shiprocket_password: "",
+  shiprocket_channel_id: "",
+  shiprocket_enabled: false,
+
+  // Refund Settings
+  refund_enabled: false,
+  refund_auto: false,
+  refund_days: "7",
+  refund_notes: "",
+
+  // Email Settings
+  smtp_host: "",
+  smtp_port: "",
+  smtp_username: "",
+  smtp_password: "",
+  sender_email: "",
+
+  // SMS Settings
+  sms_provider: "",
+  sms_api_key: "",
+  sms_sender_id: "",
 };
 
 function Field({ label, children, className = "" }) {
@@ -164,12 +153,12 @@ export default function StoreSettings() {
   const queryClient = useQueryClient();
 
   const [storeInfo, setStoreInfo] = useState(EMPTY_STORE);
-  const [privacy, setPrivacy] = useState(EMPTY_PRIVACY);
-  const [terms, setTerms] = useState(EMPTY_TERMS);
-  const [contact, setContact] = useState(EMPTY_CONTACT);
-  const [aboutSections, setAboutSections] = useState([]);
+  const [integrations, setIntegrations] = useState(EMPTY_INTEGRATIONS);
   const [logoUploading, setLogoUploading] = useState(false);
   const [bannerUploading, setBannerUploading] = useState(false);
+
+  const [testingShiprocket, setTestingShiprocket] = useState(false);
+  const [testingEmail, setTestingEmail] = useState(false);
 
   const markDirty = useCallback((tab) => {
     setDirtyTabs((prev) => ({ ...prev, [tab]: true }));
@@ -210,28 +199,10 @@ export default function StoreSettings() {
     enabled: visitedTabs.has("store-information"),
   });
 
-  const aboutQuery = useQuery({
-    queryKey: ["settings", "about-us"],
-    queryFn: getAboutUsSettings,
-    enabled: visitedTabs.has("about-us"),
-  });
-
-  const privacyQuery = useQuery({
-    queryKey: ["settings", "privacy-policy"],
-    queryFn: getPrivacyPolicySettings,
-    enabled: visitedTabs.has("privacy-policy"),
-  });
-
-  const termsQuery = useQuery({
-    queryKey: ["settings", "terms-conditions"],
-    queryFn: getTermsConditionsSettings,
-    enabled: visitedTabs.has("terms-conditions"),
-  });
-
-  const contactQuery = useQuery({
-    queryKey: ["settings", "contact-page"],
-    queryFn: getContactPageSettings,
-    enabled: visitedTabs.has("contact-page"),
+  const integrationsQuery = useQuery({
+    queryKey: ["settings", "integrations"],
+    queryFn: () => getSettingsByGroup("integrations").then((r) => r.data),
+    enabled: visitedTabs.has("integrations"),
   });
 
   const storeInitialized = useRef(false);
@@ -242,37 +213,20 @@ export default function StoreSettings() {
     }
   }, [storeQuery.data]);
 
-  const aboutInitialized = useRef(false);
+  const integrationsInitialized = useRef(false);
   useEffect(() => {
-    if (aboutQuery.data && !aboutInitialized.current) {
-      setAboutSections(aboutQuery.data?.data?.sections || []);
-      aboutInitialized.current = true;
+    if (integrationsQuery.data && !integrationsInitialized.current) {
+      const dbData = integrationsQuery.data;
+      const formatted = { ...EMPTY_INTEGRATIONS };
+      for (const [key, valObj] of Object.entries(dbData)) {
+        if (formatted[key] !== undefined) {
+          formatted[key] = valObj.value;
+        }
+      }
+      setIntegrations(formatted);
+      integrationsInitialized.current = true;
     }
-  }, [aboutQuery.data]);
-
-  const privacyInitialized = useRef(false);
-  useEffect(() => {
-    if (privacyQuery.data && !privacyInitialized.current) {
-      setPrivacy({ ...EMPTY_PRIVACY, ...privacyQuery.data?.data });
-      privacyInitialized.current = true;
-    }
-  }, [privacyQuery.data]);
-
-  const termsInitialized = useRef(false);
-  useEffect(() => {
-    if (termsQuery.data && !termsInitialized.current) {
-      setTerms({ ...EMPTY_TERMS, ...termsQuery.data?.data });
-      termsInitialized.current = true;
-    }
-  }, [termsQuery.data]);
-
-  const contactInitialized = useRef(false);
-  useEffect(() => {
-    if (contactQuery.data && !contactInitialized.current) {
-      setContact({ ...EMPTY_CONTACT, ...contactQuery.data?.data });
-      contactInitialized.current = true;
-    }
-  }, [contactQuery.data]);
+  }, [integrationsQuery.data]);
 
   const storeMutation = useMutation({
     mutationFn: updateStoreInformation,
@@ -286,54 +240,24 @@ export default function StoreSettings() {
     onError: (err) => toast.error(err.response?.data?.message || "Failed to save store information"),
   });
 
-  const aboutMutation = useMutation({
-    mutationFn: updateAboutUsSettings,
-    onSuccess: (res) => {
-      setAboutSections(res.data?.sections || []);
-      aboutInitialized.current = true;
-      markClean("about-us");
-      queryClient.invalidateQueries({ queryKey: ["settings", "about-us"] });
-      toast.success("About Us page saved successfully!");
+  const integrationsMutation = useMutation({
+    mutationFn: (data) => updateSettingsGroup("integrations", data),
+    onSuccess: () => {
+      markClean("integrations");
+      queryClient.invalidateQueries({ queryKey: ["settings", "integrations"] });
+      toast.success("Integrations saved successfully!");
     },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to save About Us page"),
-  });
-
-  const privacyMutation = useMutation({
-    mutationFn: updatePrivacyPolicySettings,
-    onSuccess: (res) => {
-      setPrivacy({ ...EMPTY_PRIVACY, ...res.data });
-      markClean("privacy-policy");
-      queryClient.invalidateQueries({ queryKey: ["settings", "privacy-policy"] });
-      toast.success("Privacy policy saved successfully!");
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to save privacy policy"),
-  });
-
-  const termsMutation = useMutation({
-    mutationFn: updateTermsConditionsSettings,
-    onSuccess: (res) => {
-      setTerms({ ...EMPTY_TERMS, ...res.data });
-      markClean("terms-conditions");
-      queryClient.invalidateQueries({ queryKey: ["settings", "terms-conditions"] });
-      toast.success("Terms & conditions saved successfully!");
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to save terms & conditions"),
-  });
-
-  const contactMutation = useMutation({
-    mutationFn: updateContactPageSettings,
-    onSuccess: (res) => {
-      setContact({ ...EMPTY_CONTACT, ...res.data });
-      markClean("contact-page");
-      queryClient.invalidateQueries({ queryKey: ["settings", "contact-page"] });
-      toast.success("Contact page saved successfully!");
-    },
-    onError: (err) => toast.error(err.response?.data?.message || "Failed to save contact page"),
+    onError: (err) => toast.error(err.response?.data?.message || "Failed to save integrations"),
   });
 
   const updateStoreField = (field, value) => {
     setStoreInfo((prev) => ({ ...prev, [field]: value }));
     markDirty("store-information");
+  };
+
+  const updateIntegrationField = (field, value) => {
+    setIntegrations((prev) => ({ ...prev, [field]: value }));
+    markDirty("integrations");
   };
 
   const handleLogoUpload = async (file) => {
@@ -362,21 +286,48 @@ export default function StoreSettings() {
     }
   };
 
-  const aboutDirtyEnabled = useRef(false);
-  useEffect(() => {
-    if (aboutQuery.data) aboutDirtyEnabled.current = true;
-  }, [aboutQuery.data]);
+  const handleTestShiprocket = async () => {
+    setTestingShiprocket(true);
+    try {
+      const res = await testShiprocketConnection({
+        email: integrations.shiprocket_email,
+        password: integrations.shiprocket_password,
+        channel_id: integrations.shiprocket_channel_id,
+      });
+      toast.success(res.data?.message || res.message || "Shiprocket connection verified!");
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || "Failed to test Shiprocket connection");
+    } finally {
+      setTestingShiprocket(false);
+    }
+  };
 
-  const handleAboutChange = useCallback(() => {
-    if (aboutDirtyEnabled.current) markDirty("about-us");
-  }, [markDirty]);
+  const handleTestEmail = async () => {
+    setTestingEmail(true);
+    try {
+      const res = await testEmailSettings({
+        smtp_host: integrations.smtp_host,
+        smtp_port: integrations.smtp_port,
+        smtp_username: integrations.smtp_username,
+        smtp_password: integrations.smtp_password,
+        sender_email: integrations.sender_email,
+      });
+      toast.success(res.data?.message || res.message || "SMTP test email sent successfully!");
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || "SMTP test connection failed");
+    } finally {
+      setTestingEmail(false);
+    }
+  };
+
+  const handleSaveIntegrations = (e) => {
+    e.preventDefault();
+    integrationsMutation.mutate(integrations);
+  };
 
   const tabLoading = {
     "store-information": storeQuery.isLoading,
-    "about-us": aboutQuery.isLoading,
-    "privacy-policy": privacyQuery.isLoading,
-    "terms-conditions": termsQuery.isLoading,
-    "contact-page": contactQuery.isLoading,
+    "integrations": integrationsQuery.isLoading,
   };
 
   return (
@@ -384,7 +335,7 @@ export default function StoreSettings() {
       <div>
         <h1 className="text-2xl font-heading font-bold text-foreground">Store Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage your store profile, policies, and content pages.
+          Manage your store profile, integrations, gateways, and configurations.
         </p>
       </div>
 
@@ -581,239 +532,324 @@ export default function StoreSettings() {
           </Card>
         </TabsContent>
 
-        {/* About Us */}
-        <TabsContent value="about-us" className="mt-6">
-          <Card>
-            <CardContent className="pt-6">
-              {tabLoading["about-us"] ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : (
-                <AboutUsPageBuilder
-                  initialSections={aboutSections}
-                  isSaving={aboutMutation.isPending}
-                  onChange={handleAboutChange}
-                  onSave={(sections) => aboutMutation.mutate({ sections })}
-                />
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Privacy Policy */}
-        <TabsContent value="privacy-policy" className="mt-6">
+        {/* Integrations */}
+        <TabsContent value="integrations" className="mt-6">
           <Card>
             <CardHeader>
-              <CardTitle>Privacy Policy</CardTitle>
-              <CardDescription>Content shown on your store privacy page.</CardDescription>
+              <CardTitle>Third-Party Integrations</CardTitle>
+              <CardDescription>Configure payment gateways, logistics, refunds, transactional emails, and SMS.</CardDescription>
             </CardHeader>
             <CardContent>
-              {tabLoading["privacy-policy"] ? (
+              {tabLoading["integrations"] ? (
                 <div className="flex justify-center py-12">
                   <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                 </div>
               ) : (
-                <div className="space-y-4 max-w-3xl">
-                  <Field label="Title">
-                    <Input
-                      value={privacy.title}
-                      onChange={(e) => {
-                        setPrivacy((p) => ({ ...p, title: e.target.value }));
-                        markDirty("privacy-policy");
-                      }}
-                      placeholder="Privacy Policy"
-                    />
-                  </Field>
-                  <Field label="Content">
-                    <div className="rich-editor-wrapper">
-                      <ReactQuill
-                        theme="snow"
-                        value={privacy.content}
-                        onChange={(value) => {
-                          setPrivacy((p) => ({ ...p, content: value }));
-                          markDirty("privacy-policy");
-                        }}
-                        modules={quillModules}
-                        formats={quillFormats}
-                        placeholder="Write your privacy policy..."
-                      />
+                <form onSubmit={handleSaveIntegrations} className="space-y-8">
+                  {/* PAYMENT GATEWAYS */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">Payment Gateways</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* Razorpay */}
+                      <Card className="border border-border/60">
+                        <CardHeader className="py-4">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-sm font-semibold">Razorpay Integration</CardTitle>
+                            <Switch
+                              checked={integrations.razorpay_enabled === true || integrations.razorpay_enabled === "true"}
+                              onCheckedChange={(val) => updateIntegrationField("razorpay_enabled", val)}
+                            />
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3 py-2">
+                          <div>
+                            <Label className="text-xs font-medium">Key ID</Label>
+                            <Input
+                              value={integrations.razorpay_key_id}
+                              onChange={(e) => updateIntegrationField("razorpay_key_id", e.target.value)}
+                              placeholder="rzp_test_..."
+                              disabled={!(integrations.razorpay_enabled === true || integrations.razorpay_enabled === "true")}
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">Key Secret</Label>
+                            <Input
+                              type="password"
+                              value={integrations.razorpay_key_secret}
+                              onChange={(e) => updateIntegrationField("razorpay_key_secret", e.target.value)}
+                              placeholder="••••••••••••••••"
+                              disabled={!(integrations.razorpay_enabled === true || integrations.razorpay_enabled === "true")}
+                            />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Stripe */}
+                      <Card className="border border-border/60">
+                        <CardHeader className="py-4">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-sm font-semibold">Stripe Integration</CardTitle>
+                            <Switch
+                              checked={integrations.stripe_enabled === true || integrations.stripe_enabled === "true"}
+                              onCheckedChange={(val) => updateIntegrationField("stripe_enabled", val)}
+                            />
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3 py-2">
+                          <div>
+                            <Label className="text-xs font-medium">Publishable Key</Label>
+                            <Input
+                              value={integrations.stripe_publishable_key}
+                              onChange={(e) => updateIntegrationField("stripe_publishable_key", e.target.value)}
+                              placeholder="pk_test_..."
+                              disabled={!(integrations.stripe_enabled === true || integrations.stripe_enabled === "true")}
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">Secret Key</Label>
+                            <Input
+                              type="password"
+                              value={integrations.stripe_secret_key}
+                              onChange={(e) => updateIntegrationField("stripe_secret_key", e.target.value)}
+                              placeholder="sk_test_..."
+                              disabled={!(integrations.stripe_enabled === true || integrations.stripe_enabled === "true")}
+                            />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* COD */}
+                      <Card className="border border-border/60 md:col-span-2">
+                        <CardContent className="py-4 flex items-center justify-between">
+                          <div>
+                            <CardTitle className="text-sm font-semibold">Cash on Delivery (COD)</CardTitle>
+                            <CardDescription className="text-xs mt-0.5">Allow customers to pay upon receiving their shipment</CardDescription>
+                          </div>
+                          <Switch
+                            checked={integrations.cod_enabled === true || integrations.cod_enabled === "true"}
+                            onCheckedChange={(val) => updateIntegrationField("cod_enabled", val)}
+                          />
+                        </CardContent>
+                      </Card>
                     </div>
-                  </Field>
-                  <Button
-                    onClick={() => privacyMutation.mutate(privacy)}
-                    disabled={privacyMutation.isPending}
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {privacyMutation.isPending ? "Saving..." : "Save Privacy Policy"}
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+                  </div>
 
-        {/* Terms & Conditions */}
-        <TabsContent value="terms-conditions" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Terms & Conditions</CardTitle>
-              <CardDescription>Terms of service for your store.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {tabLoading["terms-conditions"] ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : (
-                <div className="space-y-4 max-w-3xl">
-                  <Field label="Title">
-                    <Input
-                      value={terms.title}
-                      onChange={(e) => {
-                        setTerms((t) => ({ ...t, title: e.target.value }));
-                        markDirty("terms-conditions");
-                      }}
-                      placeholder="Terms & Conditions"
-                    />
-                  </Field>
-                  <Field label="Content">
-                    <div className="rich-editor-wrapper">
-                      <ReactQuill
-                        theme="snow"
-                        value={terms.content}
-                        onChange={(value) => {
-                          setTerms((t) => ({ ...t, content: value }));
-                          markDirty("terms-conditions");
-                        }}
-                        modules={quillModules}
-                        formats={quillFormats}
-                        placeholder="Write your terms and conditions..."
-                      />
+                  {/* SHIPROCKET */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">Logistics (Shiprocket)</h3>
+                    <Card className="border border-border/60">
+                      <CardHeader className="py-4 flex flex-row items-center justify-between">
+                        <div>
+                          <CardTitle className="text-sm font-semibold">Shiprocket Integration</CardTitle>
+                          <CardDescription className="text-xs mt-0.5">Automate shipping, labels, and tracking synchronization</CardDescription>
+                        </div>
+                        <Switch
+                          checked={integrations.shiprocket_enabled === true || integrations.shiprocket_enabled === "true"}
+                          onCheckedChange={(val) => updateIntegrationField("shiprocket_enabled", val)}
+                        />
+                      </CardHeader>
+                      <CardContent className="space-y-4 py-2">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div>
+                            <Label className="text-xs font-medium">Email Address</Label>
+                            <Input
+                              type="email"
+                              value={integrations.shiprocket_email}
+                              onChange={(e) => updateIntegrationField("shiprocket_email", e.target.value)}
+                              placeholder="shiprocket@domain.com"
+                              disabled={!(integrations.shiprocket_enabled === true || integrations.shiprocket_enabled === "true")}
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">Password</Label>
+                            <Input
+                              type="password"
+                              value={integrations.shiprocket_password}
+                              onChange={(e) => updateIntegrationField("shiprocket_password", e.target.value)}
+                              placeholder="••••••••••••••••"
+                              disabled={!(integrations.shiprocket_enabled === true || integrations.shiprocket_enabled === "true")}
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">Channel ID</Label>
+                            <Input
+                              value={integrations.shiprocket_channel_id}
+                              onChange={(e) => updateIntegrationField("shiprocket_channel_id", e.target.value)}
+                              placeholder="e.g. 123456"
+                              disabled={!(integrations.shiprocket_enabled === true || integrations.shiprocket_enabled === "true")}
+                            />
+                          </div>
+                        </div>
+                        <div className="flex justify-start pt-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleTestShiprocket}
+                            disabled={testingShiprocket || !(integrations.shiprocket_enabled === true || integrations.shiprocket_enabled === "true")}
+                          >
+                            {testingShiprocket ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Link className="w-4 h-4 mr-2" />}
+                            Test Connection
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* REFUND SETTINGS */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">Refund Settings</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex items-center justify-between border border-border/60 rounded-xl p-4 bg-card">
+                        <div>
+                          <Label className="font-semibold text-sm">Refund Enabled</Label>
+                          <p className="text-xs text-muted-foreground mt-0.5">Toggle customer self-service refund requests</p>
+                        </div>
+                        <Switch
+                          checked={integrations.refund_enabled === true || integrations.refund_enabled === "true"}
+                          onCheckedChange={(val) => updateIntegrationField("refund_enabled", val)}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between border border-border/60 rounded-xl p-4 bg-card">
+                        <div>
+                          <Label className="font-semibold text-sm">Auto Refund</Label>
+                          <p className="text-xs text-muted-foreground mt-0.5">Process refund automatically after approval</p>
+                        </div>
+                        <Switch
+                          checked={integrations.refund_auto === true || integrations.refund_auto === "true"}
+                          onCheckedChange={(val) => updateIntegrationField("refund_auto", val)}
+                          disabled={!(integrations.refund_enabled === true || integrations.refund_enabled === "true")}
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs font-medium">Refund Eligibility Window (Days)</Label>
+                        <Input
+                          type="number"
+                          value={integrations.refund_days}
+                          onChange={(e) => updateIntegrationField("refund_days", e.target.value)}
+                          placeholder="7"
+                          disabled={!(integrations.refund_enabled === true || integrations.refund_enabled === "true")}
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <Label className="text-xs font-medium">Refund Notes / Policy terms</Label>
+                        <Textarea
+                          value={integrations.refund_notes}
+                          onChange={(e) => updateIntegrationField("refund_notes", e.target.value)}
+                          placeholder="Items must be unused and in original packaging..."
+                          rows={2}
+                          disabled={!(integrations.refund_enabled === true || integrations.refund_enabled === "true")}
+                        />
+                      </div>
                     </div>
-                  </Field>
-                  <Button
-                    onClick={() => termsMutation.mutate(terms)}
-                    disabled={termsMutation.isPending}
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {termsMutation.isPending ? "Saving..." : "Save Terms & Conditions"}
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+                  </div>
 
-        {/* Contact Page */}
-        <TabsContent value="contact-page" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Contact Page</CardTitle>
-              <CardDescription>Configure your store contact page content.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {tabLoading["contact-page"] ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : (
-                <div className="space-y-4 max-w-2xl">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field label="Page Title">
-                      <Input
-                        value={contact.pageTitle}
-                        onChange={(e) => {
-                          setContact((c) => ({ ...c, pageTitle: e.target.value }));
-                          markDirty("contact-page");
-                        }}
-                        placeholder="Contact Us"
-                      />
-                    </Field>
-                    <Field label="Contact Heading">
-                      <Input
-                        value={contact.contactHeading}
-                        onChange={(e) => {
-                          setContact((c) => ({ ...c, contactHeading: e.target.value }));
-                          markDirty("contact-page");
-                        }}
-                        placeholder="Get in Touch"
-                      />
-                    </Field>
+                  {/* SMTP EMAIL SETTINGS */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">Transactional Email (SMTP)</h3>
+                    <Card className="border border-border/60">
+                      <CardContent className="space-y-4 pt-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label className="text-xs font-medium">SMTP Host</Label>
+                            <Input
+                              value={integrations.smtp_host}
+                              onChange={(e) => updateIntegrationField("smtp_host", e.target.value)}
+                              placeholder="smtp.gmail.com"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">SMTP Port</Label>
+                            <Input
+                              value={integrations.smtp_port}
+                              onChange={(e) => updateIntegrationField("smtp_port", e.target.value)}
+                              placeholder="587"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">SMTP Username</Label>
+                            <Input
+                              value={integrations.smtp_username}
+                              onChange={(e) => updateIntegrationField("smtp_username", e.target.value)}
+                              placeholder="username@gmail.com"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs font-medium">SMTP Password</Label>
+                            <Input
+                              type="password"
+                              value={integrations.smtp_password}
+                              onChange={(e) => updateIntegrationField("smtp_password", e.target.value)}
+                              placeholder="••••••••••••••••"
+                            />
+                          </div>
+                          <div className="md:col-span-2">
+                            <Label className="text-xs font-medium">Sender Email Address</Label>
+                            <Input
+                              type="email"
+                              value={integrations.sender_email}
+                              onChange={(e) => updateIntegrationField("sender_email", e.target.value)}
+                              placeholder="noreply@domain.com"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex justify-start pt-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleTestEmail}
+                            disabled={testingEmail}
+                          >
+                            {testingEmail ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+                            Test Email Connection
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
-                  <Field label="Contact Description">
-                    <Textarea
-                      value={contact.contactDescription}
-                      onChange={(e) => {
-                        setContact((c) => ({ ...c, contactDescription: e.target.value }));
-                        markDirty("contact-page");
-                      }}
-                      rows={4}
-                      placeholder="We'd love to hear from you..."
-                    />
-                  </Field>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field label="Phone Number">
-                      <Input
-                        value={contact.phoneNumber}
-                        onChange={(e) => {
-                          setContact((c) => ({ ...c, phoneNumber: e.target.value }));
-                          markDirty("contact-page");
-                        }}
-                        placeholder="+91 9876543210"
-                      />
-                    </Field>
-                    <Field label="Email Address">
-                      <Input
-                        type="email"
-                        value={contact.emailAddress}
-                        onChange={(e) => {
-                          setContact((c) => ({ ...c, emailAddress: e.target.value }));
-                          markDirty("contact-page");
-                        }}
-                        placeholder="support@store.com"
-                      />
-                    </Field>
+
+                  {/* SMS SETTINGS */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">SMS Settings</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label className="text-xs font-medium">SMS Provider</Label>
+                        <Input
+                          value={integrations.sms_provider}
+                          onChange={(e) => updateIntegrationField("sms_provider", e.target.value)}
+                          placeholder="e.g. Twilio, Gupshup"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs font-medium">API Key</Label>
+                        <Input
+                          type="password"
+                          value={integrations.sms_api_key}
+                          onChange={(e) => updateIntegrationField("sms_api_key", e.target.value)}
+                          placeholder="••••••••••••••••"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs font-medium">Sender ID</Label>
+                        <Input
+                          value={integrations.sms_sender_id}
+                          onChange={(e) => updateIntegrationField("sms_sender_id", e.target.value)}
+                          placeholder="LMSMALL"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <Field label="Address">
-                    <Textarea
-                      value={contact.address}
-                      onChange={(e) => {
-                        setContact((c) => ({ ...c, address: e.target.value }));
-                        markDirty("contact-page");
-                      }}
-                      rows={2}
-                      placeholder="Store address"
-                    />
-                  </Field>
-                  <Field label="Google Maps Embed URL">
-                    <Input
-                      value={contact.googleMapsEmbedUrl}
-                      onChange={(e) => {
-                        setContact((c) => ({ ...c, googleMapsEmbedUrl: e.target.value }));
-                        markDirty("contact-page");
-                      }}
-                      placeholder="https://www.google.com/maps/embed?..."
-                    />
-                  </Field>
-                  <Field label="Support Hours">
-                    <Input
-                      value={contact.supportHours}
-                      onChange={(e) => {
-                        setContact((c) => ({ ...c, supportHours: e.target.value }));
-                        markDirty("contact-page");
-                      }}
-                      placeholder="Mon–Sat, 9 AM – 6 PM"
-                    />
-                  </Field>
-                  <Button
-                    onClick={() => contactMutation.mutate(contact)}
-                    disabled={contactMutation.isPending}
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {contactMutation.isPending ? "Saving..." : "Save Contact Page"}
-                  </Button>
-                </div>
+
+                  {/* Save Button */}
+                  <div className="pt-4">
+                    <Button
+                      type="submit"
+                      disabled={integrationsMutation.isPending}
+                    >
+                      <Save className="w-4 h-4 mr-2" />
+                      {integrationsMutation.isPending ? "Saving..." : "Save Integrations"}
+                    </Button>
+                  </div>
+                </form>
               )}
             </CardContent>
           </Card>

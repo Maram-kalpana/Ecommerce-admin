@@ -50,6 +50,8 @@ const arrayToSpecs = (arr) => {
   return obj;
 };
 
+import { resolveUploadUrl } from "@/utils/imageUrl";
+
 const emptyForm = {
   name: "", slug: "",
   category_id: "", sub_category_id: "", child_category_id: "",
@@ -256,6 +258,21 @@ export default function AddProduct() {
       // Load specifications as dynamic attributes
       const specs = specsToArray(productData.specifications);
       setAttributes(specs.length > 0 ? specs : [{ key: "", value: "" }]);
+
+      // Load existing images if no new files are selected
+      if (productData.images && productData.images.length > 0) {
+        const thumbImg = productData.images.find((img) => img.image_type === "thumbnail") || productData.images[0];
+        if (thumbImg) {
+          const thumbSrc = resolveUploadUrl(thumbImg.image, "products");
+          setThumbnailPreview(thumbSrc);
+        }
+        
+        const galleryImgs = productData.images.filter((img) => img.image_type === "gallery");
+        if (galleryImgs.length > 0) {
+          const gallerySrcs = galleryImgs.map((img) => resolveUploadUrl(img.image, "products"));
+          setGalleryPreview(gallerySrcs);
+        }
+      }
     }
   }, [productData]);
 
@@ -391,9 +408,9 @@ export default function AddProduct() {
       // Core fields
       payload.append("name", form.name);
       payload.append("slug", form.slug || "");
-      payload.append("category_id", form.category_id || "");
-      payload.append("sub_category_id", form.sub_category_id || "");
-      payload.append("child_category_id", form.child_category_id || "");
+      if (form.category_id) payload.append("category_id", form.category_id);
+      if (form.sub_category_id) payload.append("sub_category_id", form.sub_category_id);
+      if (form.child_category_id) payload.append("child_category_id", form.child_category_id);
       payload.append("brand", form.brand || "");
       payload.append("vendor", form.vendor || "");
 

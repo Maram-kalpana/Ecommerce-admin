@@ -16,6 +16,7 @@ const storage = multer.diskStorage({
     else if (type === "products") uploadPath = path.join(uploadPath, "products");
     else if (type === "banners") uploadPath = path.join(uploadPath, "banners");
     else if (type === "media") uploadPath = path.join(uploadPath, "media");
+    else if (type === "content") uploadPath = path.join(uploadPath, "content");
     else if (type === "admins" || type === "auth") uploadPath = path.join(uploadPath, "admins");
 
     if (!fs.existsSync(uploadPath)) {

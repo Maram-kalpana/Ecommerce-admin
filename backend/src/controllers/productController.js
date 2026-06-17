@@ -19,6 +19,26 @@ const normalizeSpecifications = (specifications) => {
   return typeof specifications === "string" ? specifications : JSON.stringify(specifications);
 };
 
+const toNullableId = (value) => {
+  if (value === undefined) return undefined;
+  if (value === null || value === "" || value === "null" || value === "undefined") return null;
+  const n = parseInt(value, 10);
+  return Number.isNaN(n) || n <= 0 ? null : n;
+};
+
+const resolveCategoryIds = (existing, category_id, sub_category_id, child_category_id) => {
+  let catId = category_id !== undefined ? toNullableId(category_id) : existing.category_id;
+  let subId = sub_category_id !== undefined ? toNullableId(sub_category_id) : existing.sub_category_id;
+  let childId = child_category_id !== undefined ? toNullableId(child_category_id) : existing.child_category_id;
+  if (!catId) {
+    subId = null;
+    childId = null;
+  } else if (!subId) {
+    childId = null;
+  }
+  return { catId, subId, childId };
+};
+
 const cartesianCombinations = (options) => {
   if (!options?.length) return [];
   return options.reduce(
@@ -367,6 +387,13 @@ export const updateProduct = async (req, res) => {
       ? normalizeSpecifications(specifications)
       : existing[0].specifications;
 
+    const { catId, subId, childId } = resolveCategoryIds(
+      existing[0],
+      category_id,
+      sub_category_id,
+      child_category_id
+    );
+
     await conn.beginTransaction();
 
     await conn.execute(
@@ -381,9 +408,7 @@ export const updateProduct = async (req, res) => {
       WHERE id = ?`,
       [
         name || existing[0].name, slug,
-        category_id !== undefined ? category_id : existing[0].category_id,
-        sub_category_id !== undefined ? sub_category_id : existing[0].sub_category_id,
-        child_category_id !== undefined ? child_category_id : existing[0].child_category_id,
+        catId, subId, childId,
         brand !== undefined ? brand : existing[0].brand,
         finalPrice, finalOfferPrice,
         discount, cost_price !== undefined ? cost_price : existing[0].cost_price,
@@ -421,8 +446,14 @@ export const updateProduct = async (req, res) => {
     }
 
     if (req.files && req.files.length > 0) {
+      const [thumbRows] = await conn.execute(
+        "SELECT COUNT(*) as cnt FROM product_images WHERE product_id = ? AND image_type = 'thumbnail'",
+        [productId]
+      );
+      const hasThumbnail = thumbRows[0]?.cnt > 0;
+
       for (let i = 0; i < req.files.length; i++) {
-        const imageType = i === 0 && !existing[0].thumbnail ? "thumbnail" : "gallery";
+        const imageType = i === 0 && !hasThumbnail ? "thumbnail" : "gallery";
         await conn.execute(
           "INSERT INTO product_images (product_id, image, image_type, sort_order) VALUES (?, ?, ?, ?)",
           [productId, `uploads/products/${req.files[i].filename}`, imageType, i]

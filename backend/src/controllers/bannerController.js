@@ -1,5 +1,6 @@
 import { query } from "../config/db.js";
 import { successResponse, errorResponse, paginatedResponse } from "../helpers/responseHelper.js";
+import { normalizeBannerImage } from "../helpers/imagePathHelper.js";
 import logger from "../config/logger.js";
 
 export const getBanners = async (req, res) => {
@@ -18,7 +19,7 @@ export const getBanners = async (req, res) => {
     const countResult = await query(`SELECT COUNT(*) as total FROM banners b ${whereClause}`, params);
     const total = countResult[0].total;
     const banners = await query(`SELECT b.* FROM banners b ${whereClause} ORDER BY b.priority DESC, b.sort_order ASC LIMIT ? OFFSET ?`, [...params, String(limit), String(offset)]);
-    return paginatedResponse(res, banners, total, page, limit);
+    return paginatedResponse(res, banners.map(normalizeBannerImage), total, page, limit);
   } catch (error) {
     logger.error("Get banners error:", error);
     return errorResponse(res, "Failed to fetch banners", 500);
@@ -29,7 +30,7 @@ export const getBanner = async (req, res) => {
   try {
     const banners = await query("SELECT * FROM banners WHERE id = ? AND deleted_at IS NULL", [req.params.id]);
     if (!banners.length) return errorResponse(res, "Banner not found", 404);
-    return successResponse(res, banners[0]);
+    return successResponse(res, normalizeBannerImage(banners[0]));
   } catch (error) {
     logger.error("Get banner error:", error);
     return errorResponse(res, "Failed to fetch banner", 500);

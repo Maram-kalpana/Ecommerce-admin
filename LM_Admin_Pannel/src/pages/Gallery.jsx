@@ -3,6 +3,7 @@ import { Pencil, Trash2, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getBanners, createBanner, updateBanner, deleteBanner } from "@/services/bannerService";
+import { resolveUploadUrl, PLACEHOLDER } from "@/utils/imageUrl";
 
 const emptyForm = {
   title: "",
@@ -10,6 +11,8 @@ const emptyForm = {
 
 export default function Gallery() {
   const queryClient = useQueryClient();
+
+  const getImageUrl = (imagePath) => resolveUploadUrl(imagePath, "banners");
 
   const { data: bannersResponse, isLoading, error, refetch } = useQuery({
     queryKey: ["banners"],
@@ -39,6 +42,7 @@ export default function Gallery() {
 
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const [editing, setEditing] = useState(null);
   const [openModal, setOpenModal] = useState(false);
 
@@ -47,6 +51,10 @@ export default function Gallery() {
 
     if (!form.title.trim()) {
       return toast.error("Enter banner title.");
+    }
+
+    if (!editing && !imageFile) {
+      return toast.error("Please select an image file.");
     }
 
     const payload = new FormData();
@@ -64,13 +72,25 @@ export default function Gallery() {
 
     setForm(emptyForm);
     setImageFile(null);
+    setPreviewUrl(null);
     setOpenModal(false);
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setImageFile(file);
+    if (file) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl(null);
+    }
   };
 
   const handleAddClick = () => {
     setEditing(null);
     setForm(emptyForm);
     setImageFile(null);
+    setPreviewUrl(null);
     setOpenModal(true);
   };
 
@@ -80,6 +100,7 @@ export default function Gallery() {
       title: banner.title || "",
     });
     setImageFile(null);
+    setPreviewUrl(getImageUrl(banner.image));
     setOpenModal(true);
   };
 
@@ -94,6 +115,7 @@ export default function Gallery() {
     setEditing(null);
     setForm(emptyForm);
     setImageFile(null);
+    setPreviewUrl(null);
   };
 
   const inputClass =
@@ -145,15 +167,16 @@ export default function Gallery() {
               key={banner.id}
               className="bg-card rounded-xl border border-border overflow-hidden group"
             >
-              {(banner.image_url || banner.imageUrl) && (
-                <div className="h-40 overflow-hidden">
-                  <img
-                    src={banner.image_url || banner.imageUrl}
-                    alt={banner.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              )}
+              <div className="h-40 overflow-hidden bg-muted flex items-center justify-center">
+                <img
+                  src={getImageUrl(banner.image)}
+                  alt={banner.title}
+                  onError={(e) => {
+                    e.target.src = PLACEHOLDER;
+                  }}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
 
               <div className="p-4">
                 <h3 className="font-semibold text-foreground">
@@ -230,17 +253,38 @@ export default function Gallery() {
                 <label className="text-sm font-medium block mb-1">
                   Banner Image *
                 </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                    className="text-sm"
-                  />
-                  {(editing && (banners.find((b) => b.id === editing)?.image_url || banners.find((b) => b.id === editing)?.imageUrl)) && !imageFile && (
-                    <span className="text-xs text-muted-foreground">
-                      Existing image will be kept if you don’t upload a new one
-                    </span>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="text-sm"
+                    />
+                    {editing && !imageFile && (
+                      <span className="text-xs text-muted-foreground">
+                        Existing image will be kept if you don’t upload a new one
+                      </span>
+                    )}
+                  </div>
+                  {previewUrl && (
+                    <div className="relative w-40 h-24 border border-border rounded-lg overflow-hidden bg-muted">
+                      <img
+                        src={previewUrl}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImageFile(null);
+                          setPreviewUrl(editing ? getImageUrl(banners.find((b) => b.id === editing)?.image) : null);
+                        }}
+                        className="absolute top-1 right-1 bg-background/80 hover:bg-background rounded-full p-1 shadow"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

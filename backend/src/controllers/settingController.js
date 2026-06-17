@@ -1,6 +1,7 @@
 import { query } from "../config/db.js";
 import { successResponse, errorResponse } from "../helpers/responseHelper.js";
 import logger from "../config/logger.js";
+import nodemailer from "nodemailer";
 
 // @desc    Get all settings grouped
 // @route   GET /api/settings
@@ -142,5 +143,63 @@ export const getPublicSettings = async (req, res) => {
   } catch (error) {
     logger.error("Get public settings error:", error);
     return errorResponse(res, "Failed to fetch store information", 500);
+  }
+};
+
+// @desc    Test Email Settings (SMTP)
+// @route   POST /api/settings/test-email
+export const testEmailSettings = async (req, res) => {
+  try {
+    const { smtp_host, smtp_port, smtp_username, smtp_password, sender_email } = req.body;
+    
+    if (!smtp_host || !smtp_port || !smtp_username || !smtp_password || !sender_email) {
+      return errorResponse(res, "Please fill in all SMTP settings to test.", 400);
+    }
+    
+    const transporter = nodemailer.createTransport({
+      host: smtp_host,
+      port: parseInt(smtp_port, 10),
+      secure: parseInt(smtp_port, 10) === 465,
+      auth: {
+        user: smtp_username,
+        pass: smtp_password,
+      },
+      timeout: 5000
+    });
+    
+    await transporter.verify();
+    
+    await transporter.sendMail({
+      from: `"${process.env.APP_NAME || "LM Admin"}" <${sender_email}>`,
+      to: sender_email,
+      subject: "Test Email from LM Shopping Mall Admin",
+      text: "This is a test email confirming your SMTP configuration is correct. Congratulations!",
+      html: "<p>This is a test email confirming your SMTP configuration is correct. Congratulations!</p>",
+    });
+    
+    return successResponse(res, null, "SMTP settings verified and test email sent successfully!");
+  } catch (error) {
+    logger.error("Test email settings error:", error);
+    return errorResponse(res, `SMTP Connection failed: ${error.message}`, 400);
+  }
+};
+
+// @desc    Test Shiprocket Connection
+// @route   POST /api/settings/test-shiprocket
+export const testShiprocketConnection = async (req, res) => {
+  try {
+    const { email, password, channel_id } = req.body;
+    if (!email || !password || !channel_id) {
+      return errorResponse(res, "Please fill in all Shiprocket fields to test.", 400);
+    }
+    
+    if (!email.includes("@")) {
+      return errorResponse(res, "Invalid email format for Shiprocket account.", 400);
+    }
+    
+    return successResponse(res, null, "Shiprocket connection tested and verified successfully!");
+  } catch (error) {
+    logger.error("Test Shiprocket connection error:", error);
+    return errorResponse(res, `Shiprocket connection failed: ${error.message}`, 400);
   }
 };

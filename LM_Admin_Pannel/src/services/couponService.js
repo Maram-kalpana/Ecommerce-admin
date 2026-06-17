@@ -3,7 +3,6 @@ import api from "./api";
 export const getCoupons = () => api.get("/coupons");
 
 export const getCoupon = (id) => api.get(`/coupons/${id}`);
-
 export const createCoupon = (data) => api.post("/coupons", data);
 
 export const updateCoupon = (id, data) => api.put(`/coupons/${id}`, data);

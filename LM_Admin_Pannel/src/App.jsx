@@ -16,7 +16,7 @@ import Collections from "@/pages/Collections";
 import Orders from "@/pages/Orders";
 import Customers from "@/pages/Customers";
 import Offers from "@/pages/Offers";
-import Reviews from "@/pages/Reviews";
+import Conditions from "@/pages/Conditions";
 import Gallery from "@/pages/Gallery";
 import Settings from "@/pages/Settings";
 import AdminSettings from "@/pages/AdminSettings";
@@ -55,7 +55,7 @@ const App = () => {
                   <Route path="/orders" element={<Orders />} />
                   <Route path="/customers" element={<Customers />} />
                   <Route path="/offers" element={<Offers />} />
-                  <Route path="/reviews" element={<Reviews />} />
+                  <Route path="/conditions" element={<Conditions />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/settings/admin" element={<AdminSettings />} />

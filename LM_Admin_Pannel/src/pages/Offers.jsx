@@ -3,7 +3,7 @@ import { Pencil, Trash2, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DataTable } from "@/components/DataTable";
-import { getCoupons, createCoupon, updateCoupon, deleteCoupon } from "@/services/couponService";
+import { getCoupons, getCoupon, createCoupon, updateCoupon, deleteCoupon } from "@/services/couponService";
 
 const emptyForm = {
   code: "",
@@ -57,16 +57,21 @@ export default function Offers() {
       code: form.code,
       type: "percentage",
       value: parseFloat(form.discount) || 0,
-      minimum_order_amount: 0,
-      maximum_discount: 0,
-      usage_limit: 0,
-      per_user_limit: 1,
       start_date: form.startDate || null,
       expiry_date: form.endDate || null,
       status: form.status?.toLowerCase() || "active",
-      description: null,
-      is_for_new_customers: 0,
     };
+
+    if (!editing) {
+      Object.assign(payload, {
+        minimum_order_amount: 0,
+        maximum_discount: 0,
+        usage_limit: 0,
+        per_user_limit: 1,
+        description: null,
+        is_for_new_customers: 0,
+      });
+    }
 
     if (editing) {
       updateMutation.mutate({ id: editing, data: payload });
@@ -85,16 +90,35 @@ export default function Offers() {
     setOpenModal(true);
   };
 
-  const handleEdit = (coupon) => {
-    setEditing(coupon.id);
-    setForm({
-      code: coupon.code || "",
-      discount: coupon.discount || "",
-      startDate: coupon.start_date || coupon.startDate || "",
-      endDate: coupon.end_date || coupon.endDate || "",
-      status: coupon.status || "Active",
-    });
-    setOpenModal(true);
+  const formatDateForInput = (dateStr) => {
+    if (!dateStr) return "";
+    if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      return dateStr.slice(0, 10);
+    }
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return "";
+    return date.toISOString().split("T")[0];
+  };
+
+  const handleEdit = async (coupon) => {
+    try {
+      const res = await getCoupon(coupon.id);
+      const c = res?.data || coupon;
+
+      setEditing(c.id);
+      setForm({
+        code: c.code || "",
+        discount: c.value !== undefined && c.value !== null ? String(c.value) : "",
+        startDate: formatDateForInput(c.start_date || c.startDate),
+        endDate: formatDateForInput(c.expiry_date || c.end_date || c.endDate),
+        status: c.status
+          ? c.status.charAt(0).toUpperCase() + c.status.slice(1).toLowerCase()
+          : "Active",
+      });
+      setOpenModal(true);
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || "Failed to load coupon");
+    }
   };
 
   const handleDelete = (id) => {

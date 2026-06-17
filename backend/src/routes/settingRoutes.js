@@ -4,6 +4,7 @@ import { authorize } from "../middleware/roleMiddleware.js";
 import {
   getSettings, getSettingsByGroup, updateSettings,
   updateSettingsByGroup, getPublicSettings,
+  testEmailSettings, testShiprocketConnection,
 } from "../controllers/settingController.js";
 import {
   getStoreInformation,
@@ -40,6 +41,8 @@ router.get("/contact-page", authenticate, authorize("super_admin", "admin"), get
 router.put("/contact-page", authenticate, authorize("super_admin", "admin"), updateContactPage);
 
 // Protected generic routes
+router.post("/test-email", authenticate, authorize("super_admin", "admin"), testEmailSettings);
+router.post("/test-shiprocket", authenticate, authorize("super_admin", "admin"), testShiprocketConnection);
 router.get("/", authenticate, authorize("super_admin", "admin"), getSettings);
 router.put("/", authenticate, authorize("super_admin", "admin"), updateSettings);
 router.get("/:group", authenticate, authorize("super_admin", "admin"), getSettingsByGroup);
