@@ -1,31 +1,14 @@
 import api from "./api";
 
-export const getCoupons = async () => {
-  const response = await api.get("/coupons");
-  return response.data.data || [];
-};
+export const getCoupons = () => api.get("/coupons");
 
-export const getCoupon = async (id) => {
-  const response = await api.get(`/coupons/${id}`);
-  return response.data.data;
-};
+export const getCoupon = (id) => api.get(`/coupons/${id}`);
 
-export const createCoupon = async (data) => {
-  const response = await api.post("/coupons", data);
-  return response.data.data;
-};
+export const createCoupon = (data) => api.post("/coupons", data);
 
-export const updateCoupon = async (id, data) => {
-  const response = await api.put(`/coupons/${id}`, data);
-  return response.data.data;
-};
+export const updateCoupon = (id, data) => api.put(`/coupons/${id}`, data);
 
-export const deleteCoupon = async (id) => {
-  const response = await api.delete(`/coupons/${id}`);
-  return response.data;
-};
+export const deleteCoupon = (id) => api.delete(`/coupons/${id}`);
 
-export const validateCoupon = async (code, orderTotal) => {
-  const response = await api.post("/coupons/validate", { code, orderTotal });
-  return response.data.data;
-};
+export const validateCoupon = (code, orderTotal) =>
+  api.post("/coupons/validate", { code, orderTotal });

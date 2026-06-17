@@ -237,7 +237,7 @@ export default function StoreSettings() {
   const storeInitialized = useRef(false);
   useEffect(() => {
     if (storeQuery.data && !storeInitialized.current) {
-      setStoreInfo({ ...EMPTY_STORE, ...storeQuery.data });
+      setStoreInfo({ ...EMPTY_STORE, ...storeQuery.data?.data });
       storeInitialized.current = true;
     }
   }, [storeQuery.data]);
@@ -245,7 +245,7 @@ export default function StoreSettings() {
   const aboutInitialized = useRef(false);
   useEffect(() => {
     if (aboutQuery.data && !aboutInitialized.current) {
-      setAboutSections(aboutQuery.data.sections || []);
+      setAboutSections(aboutQuery.data?.data?.sections || []);
       aboutInitialized.current = true;
     }
   }, [aboutQuery.data]);
@@ -253,7 +253,7 @@ export default function StoreSettings() {
   const privacyInitialized = useRef(false);
   useEffect(() => {
     if (privacyQuery.data && !privacyInitialized.current) {
-      setPrivacy({ ...EMPTY_PRIVACY, ...privacyQuery.data });
+      setPrivacy({ ...EMPTY_PRIVACY, ...privacyQuery.data?.data });
       privacyInitialized.current = true;
     }
   }, [privacyQuery.data]);
@@ -261,7 +261,7 @@ export default function StoreSettings() {
   const termsInitialized = useRef(false);
   useEffect(() => {
     if (termsQuery.data && !termsInitialized.current) {
-      setTerms({ ...EMPTY_TERMS, ...termsQuery.data });
+      setTerms({ ...EMPTY_TERMS, ...termsQuery.data?.data });
       termsInitialized.current = true;
     }
   }, [termsQuery.data]);
@@ -269,15 +269,15 @@ export default function StoreSettings() {
   const contactInitialized = useRef(false);
   useEffect(() => {
     if (contactQuery.data && !contactInitialized.current) {
-      setContact({ ...EMPTY_CONTACT, ...contactQuery.data });
+      setContact({ ...EMPTY_CONTACT, ...contactQuery.data?.data });
       contactInitialized.current = true;
     }
   }, [contactQuery.data]);
 
   const storeMutation = useMutation({
     mutationFn: updateStoreInformation,
-    onSuccess: (data) => {
-      setStoreInfo({ ...EMPTY_STORE, ...data });
+    onSuccess: (res) => {
+      setStoreInfo({ ...EMPTY_STORE, ...res.data });
       storeInitialized.current = true;
       markClean("store-information");
       queryClient.invalidateQueries({ queryKey: ["settings", "store-information"] });
@@ -288,8 +288,8 @@ export default function StoreSettings() {
 
   const aboutMutation = useMutation({
     mutationFn: updateAboutUsSettings,
-    onSuccess: (data) => {
-      setAboutSections(data.sections || []);
+    onSuccess: (res) => {
+      setAboutSections(res.data?.sections || []);
       aboutInitialized.current = true;
       markClean("about-us");
       queryClient.invalidateQueries({ queryKey: ["settings", "about-us"] });
@@ -300,8 +300,8 @@ export default function StoreSettings() {
 
   const privacyMutation = useMutation({
     mutationFn: updatePrivacyPolicySettings,
-    onSuccess: (data) => {
-      setPrivacy({ ...EMPTY_PRIVACY, ...data });
+    onSuccess: (res) => {
+      setPrivacy({ ...EMPTY_PRIVACY, ...res.data });
       markClean("privacy-policy");
       queryClient.invalidateQueries({ queryKey: ["settings", "privacy-policy"] });
       toast.success("Privacy policy saved successfully!");
@@ -311,8 +311,8 @@ export default function StoreSettings() {
 
   const termsMutation = useMutation({
     mutationFn: updateTermsConditionsSettings,
-    onSuccess: (data) => {
-      setTerms({ ...EMPTY_TERMS, ...data });
+    onSuccess: (res) => {
+      setTerms({ ...EMPTY_TERMS, ...res.data });
       markClean("terms-conditions");
       queryClient.invalidateQueries({ queryKey: ["settings", "terms-conditions"] });
       toast.success("Terms & conditions saved successfully!");
@@ -322,8 +322,8 @@ export default function StoreSettings() {
 
   const contactMutation = useMutation({
     mutationFn: updateContactPageSettings,
-    onSuccess: (data) => {
-      setContact({ ...EMPTY_CONTACT, ...data });
+    onSuccess: (res) => {
+      setContact({ ...EMPTY_CONTACT, ...res.data });
       markClean("contact-page");
       queryClient.invalidateQueries({ queryKey: ["settings", "contact-page"] });
       toast.success("Contact page saved successfully!");

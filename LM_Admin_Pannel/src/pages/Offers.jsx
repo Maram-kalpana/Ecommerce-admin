@@ -16,10 +16,11 @@ const emptyForm = {
 export default function Offers() {
   const queryClient = useQueryClient();
 
-  const { data: coupons = [], isLoading, error } = useQuery({
+  const { data: couponsResponse, isLoading, error, refetch } = useQuery({
     queryKey: ["coupons"],
-    queryFn: () => getCoupons().then((res) => res.data || []),
+    queryFn: () => getCoupons(),
   });
+  const coupons = couponsResponse?.data || [];
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["coupons"] });
 

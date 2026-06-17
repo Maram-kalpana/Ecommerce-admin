@@ -1,21 +1,13 @@
 import api from "./api";
 
-export const getCustomers = async (params = {}) => {
-  const response = await api.get("/customers", { params });
-  return response.data;
-};
+export const getCustomers = (params = {}) => api.get("/customers", { params });
 
-export const getCustomer = async (id) => {
-  const response = await api.get(`/customers/${id}`);
-  return response.data.data;
-};
+export const getCustomer = (id) => api.get(`/customers/${id}`);
 
-export const blockCustomer = async (id) => {
-  const response = await api.put(`/customers/${id}/block`);
-  return response.data.data;
-};
+export const createCustomer = (data) => api.post("/customers", data);
 
-export const deleteCustomer = async (id) => {
-  const response = await api.delete(`/customers/${id}`);
-  return response.data;
-};
+export const updateCustomer = (id, data) => api.put(`/customers/${id}`, data);
+
+export const blockCustomer = (id) => api.put(`/customers/${id}/block`);
+
+export const deleteCustomer = (id) => api.delete(`/customers/${id}`);

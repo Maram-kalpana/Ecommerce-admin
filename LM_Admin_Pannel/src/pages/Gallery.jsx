@@ -11,10 +11,11 @@ const emptyForm = {
 export default function Gallery() {
   const queryClient = useQueryClient();
 
-  const { data: banners = [], isLoading, error } = useQuery({
+  const { data: bannersResponse, isLoading, error, refetch } = useQuery({
     queryKey: ["banners"],
-    queryFn: () => getBanners().then((res) => res.data || []),
+    queryFn: () => getBanners(),
   });
+  const banners = bannersResponse?.data || [];
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["banners"] });
 

@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Pencil, Trash2, Loader2, AlertCircle, Star, ExternalLink, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import PageQueryState, { TableSkeleton } from "@/components/PageQueryState";
 import { DataTable } from "@/components/DataTable";
+import { Button } from "@/components/ui/button";
 import { getProducts, updateProduct, deleteProduct, toggleFeatured } from "@/services/productService";
 import { getCategoryHierarchy } from "@/services/categoryService";
 
@@ -15,18 +17,24 @@ const API_BASE = "http://localhost:5000";
 export default function ProductList() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(20);
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({});
 
-  const { data: products = [], isLoading, error } = useQuery({
-    queryKey: ["products"],
-    queryFn: () => getProducts({ limit: 1000 }).then((res) => res.data || []),
+  const { data: productsResponse, isLoading, error, refetch } = useQuery({
+    queryKey: ["products", page, pageSize],
+    queryFn: () => getProducts({ page, limit: pageSize }),
   });
 
-  const { data: categories = [] } = useQuery({
+  const products = productsResponse?.data || [];
+  const pagination = productsResponse?.pagination;
+
+  const { data: hierarchyResponse } = useQuery({
     queryKey: ["categoryHierarchy"],
-    queryFn: () => getCategoryHierarchy().then((res) => res.data || res || []),
+    queryFn: () => getCategoryHierarchy(),
   });
+  const categories = hierarchyResponse?.data || [];
 
   // Derive subs/childs for the selected main category in edit mode
   const selectedMain = editForm.category_id
@@ -184,18 +192,15 @@ export default function ProductList() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <TableSkeleton rows={8} cols={6} />;
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3 text-muted-foreground">
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
         <AlertCircle className="w-8 h-8 text-destructive" />
-        <p className="text-sm">Failed to load products. Please try again.</p>
+        <p className="text-sm text-destructive">Failed to load products.</p>
+        <Button variant="outline" onClick={() => refetch()}>Retry</Button>
       </div>
     );
   }
@@ -205,7 +210,10 @@ export default function ProductList() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Product List</h1>
-          <p className="text-sm text-muted-foreground mt-1">{products.length} products in your store</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {pagination?.total ?? products.length} products
+            {pagination ? ` · Page ${pagination.page} of ${pagination.totalPages}` : ""}
+          </p>
         </div>
       </div>
 
@@ -278,7 +286,18 @@ export default function ProductList() {
         data={products}
         searchPlaceholder="Search products..."
         itemLabel="products"
+        paginate={false}
       />
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="flex justify-center gap-2">
+          <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
+          <span className="text-sm text-muted-foreground self-center">
+            Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+          </span>
+          <Button variant="outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>Next</Button>
+        </div>
+      )}
 
       {/* Inline Edit Modal */}
       {editing && (

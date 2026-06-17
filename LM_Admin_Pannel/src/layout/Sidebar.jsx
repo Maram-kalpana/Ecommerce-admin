@@ -36,22 +36,15 @@ const navGroups = [
   {
     label: "Collections",
     icon: Sparkles,
-    items: [
-      { label: "Sarees", icon: Shirt, path: "/collections/sarees" },
-      { label: "Kurtas", icon: Shirt, path: "/collections/kurtas" },
-      { label: "Lehengas", icon: Shirt, path: "/collections/lehengas" },
-      { label: "Men Wear", icon: Shirt, path: "/collections/men-wear" },
-      { label: "Women Wear", icon: Shirt, path: "/collections/women-wear" },
-      { label: "Accessories", icon: Shirt, path: "/collections/accessories" },
-    ],
+    items: [{ label: "Manage Collections", icon: Sparkles, path: "/collections" }],
   },
   {
     label: null,
     items: [
       { label: "Orders", icon: ShoppingCart, path: "/orders" },
-      // { label: "Customers", icon: Users, path: "/customers" },
+      { label: "Customers", icon: Users, path: "/customers" },
       { label: "Offers / Coupons", icon: Tag, path: "/offers" },
-      // { label: "Reviews", icon: Star, path: "/reviews" },
+      { label: "Reviews", icon: Star, path: "/reviews" },
       { label: "Gallery / Banners", icon: Image, path: "/gallery" },
     ],
   },

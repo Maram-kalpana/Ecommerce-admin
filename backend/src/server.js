@@ -27,7 +27,6 @@ import reportRoutes from "./routes/reportRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
-import contentRoutes from "./routes/contentRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -75,10 +74,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// Global Middleware — apiLimiter is production-only; dev uses max:10000 but still beneficial
-if (process.env.NODE_ENV === "production") {
-  app.use(apiLimiter);
-}
+// Global rate limiting — all environments (higher limit in development)
+app.use(apiLimiter);
 app.use(sanitizeMiddleware);
 
 // Static Files (Uploads)
@@ -101,7 +98,6 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/content", contentRoutes);
 
 // Health Check
 app.get("/api/health", (req, res) => {
@@ -176,6 +172,8 @@ async function startServer() {
   });
 }
 
-startServer();
+if (process.env.NODE_ENV !== "test") {
+  startServer();
+}
 
 export default app;

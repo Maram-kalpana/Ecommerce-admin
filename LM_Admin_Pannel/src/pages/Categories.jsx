@@ -19,10 +19,11 @@ export default function Categories() {
   const [expandedMains, setExpandedMains] = useState({});
   const [expandedSubs, setExpandedSubs] = useState({});
 
-  const { data: categories = [], isLoading, error } = useQuery({
+  const { data: hierarchyResponse, isLoading, error } = useQuery({
     queryKey: ["category-hierarchy"],
     queryFn: getCategoryHierarchy,
   });
+  const categories = hierarchyResponse?.data || [];
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["category-hierarchy"] });
 

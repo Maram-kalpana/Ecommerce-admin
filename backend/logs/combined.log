@@ -1054,3 +1054,268 @@
 2026-06-16 17:09:16 [INFO]: GET /api/products?limit=1000 
 2026-06-16 17:11:40 [INFO]: GET /api/categories/hierarchy 
 2026-06-16 17:11:40 [INFO]: GET /api/collections 
+2026-06-17 10:07:54 [INFO]: MySQL database connected successfully 
+2026-06-17 10:07:54 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-17 10:07:54 [INFO]:   Environment: development 
+2026-06-17 10:07:54 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-17 10:07:54 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-17 10:08:36 [INFO]: GET /api/settings 
+2026-06-17 10:08:36 [INFO]: GET /api/products?limit=100 
+2026-06-17 10:08:36 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-17 10:08:36 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:08:36 [INFO]: GET /api/auth/profile 
+2026-06-17 10:08:38 [INFO]: GET /api/settings 
+2026-06-17 10:08:38 [INFO]: GET /api/auth/profile 
+2026-06-17 10:08:38 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:08:38 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-17 10:08:38 [INFO]: GET /api/products?limit=100 
+2026-06-17 10:08:42 [INFO]: GET /api/settings 
+2026-06-17 10:08:42 [INFO]: GET /api/auth/profile 
+2026-06-17 10:08:42 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:08:42 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-17 10:08:42 [INFO]: GET /api/products?limit=100 
+2026-06-17 10:08:58 [INFO]: GET /api/settings 
+2026-06-17 10:08:58 [INFO]: GET /api/auth/profile 
+2026-06-17 10:08:58 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:08:58 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-17 10:08:58 [INFO]: GET /api/products?limit=100 
+2026-06-17 10:09:13 [INFO]: POST /api/auth/login 
+2026-06-17 10:09:13 [INFO]: GET /api/settings 
+2026-06-17 10:09:13 [INFO]: GET /api/auth/profile 
+2026-06-17 10:09:13 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:09:13 [INFO]: GET /api/orders?limit=5&page=1 
+2026-06-17 10:09:13 [INFO]: GET /api/products?limit=100 
+2026-06-17 10:09:37 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:09:37 [INFO]: GET /api/collections 
+2026-06-17 10:17:36 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:17:36 [INFO]: GET /jhklyikhm%20hjuk 
+2026-06-17 10:17:42 [INFO]: GET /api/settings/about-us 
+2026-06-17 10:17:44 [INFO]: GET /api/settings/privacy-policy 
+2026-06-17 10:17:49 [INFO]: GET /api/settings/terms-conditions 
+2026-06-17 10:27:14 [INFO]: MySQL database connected successfully 
+2026-06-17 10:27:14 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-17 10:27:14 [INFO]:   Environment: development 
+2026-06-17 10:27:14 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-17 10:27:14 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-17 10:27:21 [INFO]: GET /api/health 
+2026-06-17 10:27:21 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:27:21 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:27:21 [INFO]: POST /api/auth/login 
+2026-06-17 10:27:22 [INFO]: POST /api/auth/login 
+2026-06-17 10:27:22 [INFO]: GET /api/auth/profile 
+2026-06-17 10:27:22 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:27:22 [INFO]: GET /api/products?limit=1 
+2026-06-17 10:27:22 [INFO]: GET /api/banners 
+2026-06-17 10:27:22 [INFO]: GET /api/settings/public 
+2026-06-17 10:27:22 [INFO]: GET /api/content/about 
+2026-06-17 10:27:22 [INFO]: POST /api/coupons/validate 
+2026-06-17 10:27:22 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:27:22 [INFO]: GET /api/categories 
+2026-06-17 10:27:22 [INFO]: GET /api/products?limit=5 
+2026-06-17 10:27:22 [INFO]: GET /api/orders?limit=5 
+2026-06-17 10:27:22 [INFO]: GET /api/customers?limit=5 
+2026-06-17 10:27:22 [INFO]: GET /api/coupons 
+2026-06-17 10:27:22 [INFO]: GET /api/offers 
+2026-06-17 10:27:22 [INFO]: GET /api/collections 
+2026-06-17 10:27:22 [INFO]: GET /api/reviews?limit=5 
+2026-06-17 10:27:22 [INFO]: GET /api/settings 
+2026-06-17 10:27:22 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:27:22 [INFO]: GET /api/settings/about-us 
+2026-06-17 10:27:22 [INFO]: GET /api/settings/privacy-policy 
+2026-06-17 10:27:22 [INFO]: GET /api/settings/terms-conditions 
+2026-06-17 10:27:22 [INFO]: GET /api/settings/contact-page 
+2026-06-17 10:27:22 [INFO]: GET /api/notifications 
+2026-06-17 10:27:22 [INFO]: GET /api/media?limit=5 
+2026-06-17 10:27:22 [INFO]: GET /api/admin 
+2026-06-17 10:27:22 [INFO]: GET /api/reports/summary 
+2026-06-17 10:27:22 [INFO]: POST /api/categories 
+2026-06-17 10:27:22 [INFO]: GET /api/categories/10 
+2026-06-17 10:27:22 [INFO]: PUT /api/categories/10 
+2026-06-17 10:27:22 [ERROR]: Database query error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:159:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-17 10:27:22 [ERROR]: Update category error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:159:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-17 10:27:23 [INFO]: DELETE /api/categories/10 
+2026-06-17 10:27:23 [INFO]: POST /api/coupons 
+2026-06-17 10:27:23 [INFO]: PUT /api/coupons/5 
+2026-06-17 10:27:23 [INFO]: DELETE /api/coupons/5 
+2026-06-17 10:27:23 [INFO]: PUT /api/settings/store-information 
+2026-06-17 10:27:23 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:27:23 [INFO]: PUT /api/settings/privacy-policy 
+2026-06-17 10:27:23 [INFO]: GET /api/settings/privacy-policy 
+2026-06-17 10:27:23 [INFO]: GET /api/nonexistent-route-xyz 
+2026-06-17 10:27:39 [INFO]: POST /api/auth/login 
+2026-06-17 10:27:39 [INFO]: POST /api/categories 
+2026-06-17 10:27:39 [INFO]: PUT /api/categories/11 
+2026-06-17 10:27:39 [ERROR]: Database query error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:159:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-17 10:27:39 [ERROR]: Update category error: Bind parameters must not contain undefined. To pass SQL NULL specify JS null TypeError: Bind parameters must not contain undefined. To pass SQL NULL specify JS null
+    at query (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/config/db.js:24:34)
+    at updateCategory (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/categoryController.js:159:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-17 10:28:09 [INFO]: MySQL database connected successfully 
+2026-06-17 10:28:09 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-17 10:28:09 [INFO]:   Environment: development 
+2026-06-17 10:28:09 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-17 10:28:09 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-17 10:28:22 [INFO]: GET /api/health 
+2026-06-17 10:28:22 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:28:23 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:28:23 [INFO]: POST /api/auth/login 
+2026-06-17 10:28:23 [INFO]: POST /api/auth/login 
+2026-06-17 10:28:23 [INFO]: GET /api/auth/profile 
+2026-06-17 10:28:23 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:28:23 [INFO]: GET /api/products?limit=1 
+2026-06-17 10:28:23 [INFO]: GET /api/banners 
+2026-06-17 10:28:23 [INFO]: GET /api/settings/public 
+2026-06-17 10:28:23 [INFO]: GET /api/content/about 
+2026-06-17 10:28:23 [INFO]: POST /api/coupons/validate 
+2026-06-17 10:28:23 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:28:23 [INFO]: GET /api/categories 
+2026-06-17 10:28:23 [INFO]: GET /api/products?limit=5 
+2026-06-17 10:28:23 [INFO]: GET /api/orders?limit=5 
+2026-06-17 10:28:23 [INFO]: GET /api/customers?limit=5 
+2026-06-17 10:28:23 [INFO]: GET /api/coupons 
+2026-06-17 10:28:23 [INFO]: GET /api/offers 
+2026-06-17 10:28:23 [INFO]: GET /api/collections 
+2026-06-17 10:28:23 [INFO]: GET /api/reviews?limit=5 
+2026-06-17 10:28:23 [INFO]: GET /api/settings 
+2026-06-17 10:28:23 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:28:23 [INFO]: GET /api/settings/about-us 
+2026-06-17 10:28:23 [INFO]: GET /api/settings/privacy-policy 
+2026-06-17 10:28:23 [INFO]: GET /api/settings/terms-conditions 
+2026-06-17 10:28:23 [INFO]: GET /api/settings/contact-page 
+2026-06-17 10:28:23 [INFO]: GET /api/notifications 
+2026-06-17 10:28:23 [INFO]: GET /api/media?limit=5 
+2026-06-17 10:28:23 [INFO]: GET /api/admin 
+2026-06-17 10:28:23 [INFO]: GET /api/reports/summary 
+2026-06-17 10:28:23 [INFO]: POST /api/categories 
+2026-06-17 10:28:23 [INFO]: GET /api/categories/12 
+2026-06-17 10:28:23 [INFO]: PUT /api/categories/12 
+2026-06-17 10:28:24 [INFO]: DELETE /api/categories/12 
+2026-06-17 10:28:24 [INFO]: POST /api/coupons 
+2026-06-17 10:28:24 [INFO]: PUT /api/coupons/6 
+2026-06-17 10:28:24 [INFO]: DELETE /api/coupons/6 
+2026-06-17 10:28:24 [INFO]: PUT /api/settings/store-information 
+2026-06-17 10:28:24 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:28:24 [INFO]: PUT /api/settings/privacy-policy 
+2026-06-17 10:28:24 [INFO]: GET /api/settings/privacy-policy 
+2026-06-17 10:28:24 [INFO]: GET /api/nonexistent-route-xyz 
+2026-06-17 10:29:47 [INFO]: POST /api/auth/login 
+2026-06-17 10:29:48 [INFO]: GET /api/health 
+2026-06-17 10:29:48 [INFO]: GET /api/does-not-exist 
+2026-06-17 10:29:48 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:29:48 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:29:48 [INFO]: POST /api/auth/login 
+2026-06-17 10:29:48 [INFO]: GET /api/auth/profile 
+2026-06-17 10:29:48 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:29:48 [INFO]: GET /api/products?limit=1 
+2026-06-17 10:29:48 [INFO]: PUT /api/settings/store-information 
+2026-06-17 10:29:48 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:29:48 [INFO]: POST /api/categories 
+2026-06-17 10:29:48 [INFO]: PUT /api/categories/13 
+2026-06-17 10:29:48 [INFO]: DELETE /api/categories/13 
+2026-06-17 10:45:38 [INFO]: POST /api/auth/login 
+2026-06-17 10:45:39 [INFO]: GET /api/health 
+2026-06-17 10:45:39 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:45:39 [INFO]: POST /api/auth/login 
+2026-06-17 10:45:39 [INFO]: GET /api/auth/profile 
+2026-06-17 10:45:39 [INFO]: POST /api/auth/refresh-token 
+2026-06-17 10:45:39 [INFO]: POST /api/auth/forgot-password 
+2026-06-17 10:45:39 [INFO]: Password reset token for admin@lms.com: 8827f4b20ac5d1d43c2d398d911066becac80a9b16dadcadf792d8550043647c 
+2026-06-17 10:45:39 [INFO]: GET /api/products?page=1&limit=5 
+2026-06-17 10:45:39 [INFO]: POST /api/products 
+2026-06-17 10:45:39 [INFO]: GET /api/orders 
+2026-06-17 10:45:39 [INFO]: GET /api/customers 
+2026-06-17 10:45:39 [INFO]: DELETE /api/customers/999999 
+2026-06-17 10:45:39 [INFO]: GET /api/collections 
+2026-06-17 10:45:39 [INFO]: PUT /api/settings/store-information 
+2026-06-17 10:45:39 [INFO]: GET /api/settings/store-information 
+2026-06-17 10:45:39 [INFO]: POST /api/categories 
+2026-06-17 10:45:39 [INFO]: PUT /api/categories/14 
+2026-06-17 10:45:39 [INFO]: DELETE /api/categories/14 
+2026-06-17 10:45:39 [INFO]: GET /api/admin 
+2026-06-17 10:47:49 [INFO]: MySQL database connected successfully 
+2026-06-17 10:47:49 [INFO]: ✓ LM Shopping Mall backend running on port 5000 
+2026-06-17 10:47:49 [INFO]:   Environment: development 
+2026-06-17 10:47:49 [INFO]:   Frontend URL: http://localhost:5173 
+2026-06-17 10:47:49 [INFO]:   API Base: http://localhost:5000/api 
+2026-06-17 10:48:28 [INFO]: GET /api/settings 
+2026-06-17 10:48:28 [INFO]: GET /api/auth/profile 
+2026-06-17 10:48:28 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:48:28 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 10:48:53 [INFO]: GET /api/settings 
+2026-06-17 10:48:53 [INFO]: GET /api/auth/profile 
+2026-06-17 10:48:53 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 10:48:53 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:48:53 [INFO]: POST /api/auth/refresh-token 
+2026-06-17 10:48:53 [INFO]: GET /api/auth/profile 
+2026-06-17 10:48:53 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:48:53 [INFO]: GET /api/settings 
+2026-06-17 10:49:01 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:49:01 [INFO]: GET /api/collections?limit=100 
+2026-06-17 10:49:26 [INFO]: GET /api/banners 
+2026-06-17 10:49:48 [INFO]: POST /api/banners 
+2026-06-17 10:49:48 [INFO]: GET /api/banners 
+2026-06-17 10:51:01 [INFO]: GET /api/reviews 
+2026-06-17 10:51:09 [INFO]: GET /api/coupons 
+2026-06-17 10:51:39 [INFO]: POST /api/coupons 
+2026-06-17 10:51:39 [INFO]: GET /api/coupons 
+2026-06-17 10:52:50 [INFO]: DELETE /api/coupons/7 
+2026-06-17 10:52:50 [INFO]: GET /api/coupons 
+2026-06-17 10:53:03 [INFO]: GET /api/customers?page=1&limit=20 
+2026-06-17 10:53:15 [INFO]: DELETE /api/customers/1 
+2026-06-17 10:53:15 [INFO]: GET /api/customers?page=1&limit=20 
+2026-06-17 10:53:33 [INFO]: GET /api/orders?page=1&limit=20 
+2026-06-17 10:53:40 [INFO]: GET /api/orders/1 
+2026-06-17 10:53:48 [INFO]: PUT /api/orders/1/status 
+2026-06-17 10:53:48 [INFO]: GET /api/orders?page=1&limit=20 
+2026-06-17 10:53:48 [INFO]: GET /api/orders/1 
+2026-06-17 10:54:05 [INFO]: GET /api/collections?page=1&limit=20 
+2026-06-17 10:54:14 [INFO]: GET /api/products?page=1&limit=200 
+2026-06-17 10:54:24 [INFO]: GET /api/products?page=1&limit=20 
+2026-06-17 10:54:24 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:54:24 [INFO]: GET /uploads/products/1781609899151-531232247.png 
+2026-06-17 10:54:24 [INFO]: GET /uploads/products/1781591393926-830532075.png 
+2026-06-17 10:54:37 [INFO]: GET /api/products/14 
+2026-06-17 10:54:37 [INFO]: GET /api/collections?limit=100 
+2026-06-17 10:54:37 [INFO]: GET /api/products/14/variant-options 
+2026-06-17 10:54:37 [INFO]: GET /api/products/14/seo 
+2026-06-17 10:54:46 [INFO]: PUT /api/products/14 
+2026-06-17 10:54:46 [ERROR]: Update product error: Cannot add or update a child row: a foreign key constraint fails (`lms`.`products`, CONSTRAINT `products_ibfk_3` FOREIGN KEY (`child_category_id`) REFERENCES `child_categories` (`id`) ON DELETE SET NULL) Error: Cannot add or update a child row: a foreign key constraint fails (`lms`.`products`, CONSTRAINT `products_ibfk_3` FOREIGN KEY (`child_category_id`) REFERENCES `child_categories` (`id`) ON DELETE SET NULL)
+    at updateProduct (file:///C:/Users/Dell/Downloads/LM/LM/backend/src/controllers/productController.js:372:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-17 10:55:55 [INFO]: GET /uploads/products/1781609899151-531232247.png 
+2026-06-17 10:55:55 [INFO]: GET /uploads/products/1781591393926-830532075.png 
+2026-06-17 10:55:55 [INFO]: GET /api/products?page=1&limit=20 
+2026-06-17 10:55:55 [INFO]: GET /api/categories/hierarchy 
+2026-06-17 10:56:03 [INFO]: DELETE /api/products/7 
+2026-06-17 10:56:03 [INFO]: GET /api/products?page=1&limit=20 
+2026-06-17 10:56:08 [INFO]: GET /api/products/6 
+2026-06-17 10:56:08 [INFO]: GET /api/collections?limit=100 
+2026-06-17 10:56:08 [INFO]: GET /api/products/6/variant-options 
+2026-06-17 10:56:08 [INFO]: GET /api/products/6/seo 
+2026-06-17 10:56:15 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:56:15 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 10:56:45 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:57:15 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 10:57:15 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:57:45 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:58:15 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 10:58:15 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:58:45 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:59:15 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 10:59:15 [INFO]: GET /api/dashboard/stats 
+2026-06-17 10:59:45 [INFO]: GET /api/dashboard/stats 
+2026-06-17 11:00:15 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 11:00:15 [INFO]: GET /api/dashboard/stats 
+2026-06-17 11:00:45 [INFO]: GET /api/dashboard/stats 
+2026-06-17 11:01:15 [INFO]: GET /api/products?page=1&limit=50&status=active 
+2026-06-17 11:01:15 [INFO]: GET /api/dashboard/stats 
+2026-06-17 11:01:45 [INFO]: GET /api/dashboard/stats 

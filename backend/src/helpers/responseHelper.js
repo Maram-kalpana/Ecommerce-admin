@@ -25,6 +25,7 @@ export const paginatedResponse = (res, data, total, page, limit, message = "Succ
     data,
     pagination: {
       total,
+      totalRecords: total,
       page,
       limit,
       totalPages,

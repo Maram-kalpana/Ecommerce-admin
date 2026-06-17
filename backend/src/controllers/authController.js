@@ -32,7 +32,7 @@ export const login = async (req, res) => {
       return errorResponse(res, "Invalid email or password", 401);
     }
 
-    const tokenPayload = { id: admin.id, email: admin.email, role: admin.role };
+    const tokenPayload = { id: admin.id, email: admin.email, role: admin.role, name: admin.name };
     const token = generateToken(tokenPayload);
     const refreshToken = generateRefreshToken(tokenPayload);
 
@@ -199,7 +199,7 @@ export const refreshToken = async (req, res) => {
     }
 
     const admin = admins[0];
-    const tokenPayload = { id: admin.id, email: admin.email, role: admin.role };
+    const tokenPayload = { id: admin.id, email: admin.email, role: admin.role, name: admin.name };
     const newToken = generateToken(tokenPayload);
     const newRefreshToken = generateRefreshToken(tokenPayload);
 
@@ -249,7 +249,7 @@ export const updateProfile = async (req, res) => {
     const { name, phone } = req.body;
     const adminId = req.admin.id;
 
-    await query("UPDATE admins SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE id = ?", [name, phone, adminId]);
+    await query("UPDATE admins SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE id = ?", [name ?? null, phone ?? null, adminId]);
 
     await activityLog(adminId, "update_profile", "Profile updated");
 

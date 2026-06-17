@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { uploadAboutImage } from "@/services/contentService";
+import { uploadSettingsImage } from "@/services/settingsService";
 
 const API_ORIGIN = "http://localhost:5000";
 
@@ -122,7 +122,7 @@ export default function AboutUsPageBuilder({ initialSections, onSave, isSaving, 
     const key = `${rowIndex}-${colIndex}-${target}`;
     setUploadingKey(key);
     try {
-      const url = await uploadAboutImage(file);
+      const url = await uploadSettingsImage(file, "about");
       if (target === "background") {
         updateRow(rowIndex, (row) => ({ ...row, backgroundImage: url }));
       } else {

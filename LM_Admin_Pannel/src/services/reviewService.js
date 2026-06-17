@@ -1,36 +1,15 @@
 import api from "./api";
 
-export const getReviews = async (params = {}) => {
-  const response = await api.get("/reviews", { params });
-  return response.data;
-};
+export const getReviews = (params = {}) => api.get("/reviews", { params });
 
-export const getReview = async (id) => {
-  const response = await api.get(`/reviews/${id}`);
-  return response.data.data;
-};
+export const getReview = (id) => api.get(`/reviews/${id}`);
 
-export const approveReview = async (id) => {
-  const response = await api.put(`/reviews/${id}/approve`);
-  return response.data.data;
-};
+export const approveReview = (id) => api.put(`/reviews/${id}/approve`);
 
-export const rejectReview = async (id) => {
-  const response = await api.put(`/reviews/${id}/reject`);
-  return response.data.data;
-};
+export const rejectReview = (id) => api.put(`/reviews/${id}/reject`);
 
-export const replyToReview = async (id, reply) => {
-  const response = await api.put(`/reviews/${id}/reply`, { reply });
-  return response.data.data;
-};
+export const replyToReview = (id, reply) => api.put(`/reviews/${id}/reply`, { reply });
 
-export const deleteReview = async (id) => {
-  const response = await api.delete(`/reviews/${id}`);
-  return response.data;
-};
+export const deleteReview = (id) => api.delete(`/reviews/${id}`);
 
-export const getReviewAnalytics = async () => {
-  const response = await api.get("/reviews/analytics");
-  return response.data.data;
-};
+export const getReviewAnalytics = () => api.get("/reviews/analytics");

@@ -1,7 +1,10 @@
 import { verifyToken } from "../helpers/jwtHelper.js";
-import { query } from "../config/db.js";
 import { errorResponse } from "../helpers/responseHelper.js";
 
+/**
+ * Authenticate using JWT claims only — no DB round-trip per request.
+ * Token payload: { id, email, role, name }
+ */
 export const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -12,12 +15,16 @@ export const authenticate = async (req, res, next) => {
     const token = authHeader.split(" ")[1];
     const decoded = verifyToken(token);
 
-    const admin = await query("SELECT id, name, email, role, status FROM admins WHERE id = ? AND status = 'active'", [decoded.id]);
-    if (!admin.length) {
-      return errorResponse(res, "Invalid token. Admin not found", 401);
+    if (!decoded?.id || !decoded?.role) {
+      return errorResponse(res, "Invalid token payload", 401);
     }
 
-    req.admin = admin[0];
+    req.admin = {
+      id: decoded.id,
+      email: decoded.email,
+      role: decoded.role,
+      name: decoded.name || "",
+    };
     next();
   } catch (error) {
     if (error.name === "TokenExpiredError") {
@@ -33,13 +40,17 @@ export const optionalAuth = async (req, res, next) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const token = authHeader.split(" ")[1];
       const decoded = verifyToken(token);
-      const admin = await query("SELECT id, name, email, role FROM admins WHERE id = ? AND status = 'active'", [decoded.id]);
-      if (admin.length) {
-        req.admin = admin[0];
+      if (decoded?.id) {
+        req.admin = {
+          id: decoded.id,
+          email: decoded.email,
+          role: decoded.role,
+          name: decoded.name || "",
+        };
       }
     }
-  } catch (error) {
-    // Ignore auth errors for optional auth
+  } catch {
+    // optional — ignore
   }
   next();
 };

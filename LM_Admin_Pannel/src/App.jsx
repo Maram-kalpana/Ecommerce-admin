@@ -14,9 +14,9 @@ import ProductList from "@/pages/ProductList";
 import Categories from "@/pages/Categories";
 import Collections from "@/pages/Collections";
 import Orders from "@/pages/Orders";
-// import Customers from "@/pages/Customers";
+import Customers from "@/pages/Customers";
 import Offers from "@/pages/Offers";
-// import Reviews from "@/pages/Reviews";
+import Reviews from "@/pages/Reviews";
 import Gallery from "@/pages/Gallery";
 import Settings from "@/pages/Settings";
 import AdminSettings from "@/pages/AdminSettings";
@@ -51,11 +51,11 @@ const App = () => {
                   <Route path="/products/:id/seo" element={<AddProduct />} />
                   <Route path="/products/list" element={<ProductList />} />
                   <Route path="/categories/:type" element={<Categories />} />
-                  <Route path="/collections/:slug" element={<Collections />} />
+                  <Route path="/collections" element={<Collections />} />
                   <Route path="/orders" element={<Orders />} />
-                  {/* <Route path="/customers" element={<Customers />} /> */}
+                  <Route path="/customers" element={<Customers />} />
                   <Route path="/offers" element={<Offers />} />
-                  {/* <Route path="/reviews" element={<Reviews />} /> */}
+                  <Route path="/reviews" element={<Reviews />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/settings/admin" element={<AdminSettings />} />

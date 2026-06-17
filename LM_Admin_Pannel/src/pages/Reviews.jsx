@@ -8,10 +8,11 @@ import { getReviews, approveReview, rejectReview, replyToReview, deleteReview } 
 export default function Reviews() {
   const queryClient = useQueryClient();
 
-  const { data: reviews = [], isLoading, error } = useQuery({
+  const { data: reviewsResponse, isLoading, error, refetch } = useQuery({
     queryKey: ["reviews"],
-    queryFn: () => getReviews().then((res) => res.data || []),
+    queryFn: () => getReviews(),
   });
+  const reviews = reviewsResponse?.data || [];
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["reviews"] });
 

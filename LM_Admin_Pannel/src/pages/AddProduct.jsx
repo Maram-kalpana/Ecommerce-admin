@@ -8,7 +8,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createProduct, updateProduct, getProduct, toggleFeatured, toggleTrending, toggleBestSeller, getVariantOptions, getProductSeo } from "@/services/productService";
 import { getCategoryHierarchy } from "@/services/categoryService";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { getCollections, getCollection, updateCollection } from "@/services/collectionService";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -26,7 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import api from "@/services/api";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 // ─── Helpers ───
 const specsToArray = (specs) => {
@@ -193,38 +193,42 @@ export default function AddProduct() {
   const [selectedCollectionIds, setSelectedCollectionIds] = useState([]);
 
   // ─── Load existing product (edit mode) ───
-  const { data: productData, isLoading: productLoading } = useQuery({
+  const { data: productResponse, isLoading: productLoading } = useQuery({
     queryKey: ["product", id],
     queryFn: () => getProduct(id),
     enabled: isEditing,
   });
+  const productData = productResponse?.data;
 
-  const { data: hierarchyData = [], isLoading: catLoading } = useQuery({
+  const { data: hierarchyResponse = {}, isLoading: catLoading } = useQuery({
     queryKey: ["categoryHierarchy"],
-    queryFn: () => getCategoryHierarchy().then((res) => res.data || res || []),
+    queryFn: () => getCategoryHierarchy(),
   });
 
-  const categories = hierarchyData;
+  const categories = hierarchyResponse?.data || [];
 
   // Load collections
-  const { data: allCollections = [] } = useQuery({
+  const { data: collectionsResponse } = useQuery({
     queryKey: ["collections"],
-    queryFn: () => api.get("/collections").then((res) => res.data?.data || []),
+    queryFn: () => getCollections({ limit: 100 }),
   });
+  const allCollections = collectionsResponse?.data || [];
 
   // Load variant options when editing
-  const { data: existingOptions = [], isFetched: optionsFetched } = useQuery({
+  const { data: optionsResponse = {}, isFetched: optionsFetched } = useQuery({
     queryKey: ["variantOptions", id],
     queryFn: () => getVariantOptions(id),
     enabled: isEditing,
   });
+  const existingOptions = optionsResponse?.data || [];
 
   // Load SEO when editing
-  const { data: existingSeo } = useQuery({
+  const { data: seoResponse } = useQuery({
     queryKey: ["productSeo", id],
     queryFn: () => getProductSeo(id),
     enabled: isEditing,
   });
+  const existingSeo = seoResponse?.data;
 
   // Populate form when product data loads
   useEffect(() => {
@@ -470,7 +474,7 @@ export default function AddProduct() {
     },
     onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      const productId = isEditing ? id : data?.id;
+      const productId = isEditing ? id : data?.data?.id;
 
       if (isEditing) {
         queryClient.invalidateQueries({ queryKey: ["product", id] });
@@ -481,12 +485,12 @@ export default function AddProduct() {
       if (selectedCollectionIds.length > 0 && productId) {
         try {
           for (const collId of selectedCollectionIds) {
-            const collRes = await api.get(`/collections/${collId}`);
-            const coll = collRes.data?.data;
+            const collRes = await getCollection(collId);
+            const coll = collRes?.data;
             if (coll) {
               const existingIds = (coll.products || []).map((p) => p.id);
               if (!existingIds.includes(Number(productId))) {
-                await api.put(`/collections/${collId}`, {
+                await updateCollection(collId, {
                   product_ids: [...existingIds, Number(productId)],
                 });
               }

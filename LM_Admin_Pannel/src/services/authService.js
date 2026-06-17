@@ -1,31 +1,17 @@
 import api from "./api";
 
-export const login = async (email, password) => {
-  const response = await api.post("/auth/login", { email, password });
-  return response.data;
-};
+export const login = (email, password) => api.post("/auth/login", { email, password });
 
-export const logout = async () => {
-  const response = await api.post("/auth/logout");
-  return response.data;
-};
+export const logout = () => api.post("/auth/logout");
 
-export const getProfile = async () => {
-  const response = await api.get("/auth/profile");
-  return response.data;
-};
+export const getProfile = () => api.get("/auth/profile");
 
-export const updateProfile = async (data) => {
-  const response = await api.put("/auth/profile", data);
-  return response.data;
-};
+export const updateProfile = (data) => api.put("/auth/profile", data);
 
-export const changePassword = async (data) => {
-  const response = await api.post("/auth/change-password", data);
-  return response.data;
-};
+export const changePassword = (data) => api.post("/auth/change-password", data);
 
-export const refreshToken = async () => {
-  const response = await api.post("/auth/refresh-token");
-  return response.data;
-};
+export const refreshToken = (token) => api.post("/auth/refresh-token", { refreshToken: token });
+
+export const forgotPassword = (email) => api.post("/auth/forgot-password", { email });
+
+export const resetPassword = (data) => api.post("/auth/reset-password", data);

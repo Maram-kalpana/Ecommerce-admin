@@ -1,85 +1,33 @@
 import api from "./api";
 
-// --- Main Categories ---
-export const getCategories = async () => {
-  const response = await api.get("/categories");
-  return response.data.data || [];
-};
+export const getCategories = () => api.get("/categories");
 
-export const getCategory = async (id) => {
-  const response = await api.get(`/categories/${id}`);
-  return response.data.data;
-};
+export const getCategory = (id) => api.get(`/categories/${id}`);
 
-export const createCategory = async (data) => {
-  const response = await api.post("/categories", data);
-  return response.data.data;
-};
+export const createCategory = (data) => api.post("/categories", data);
 
-export const updateCategory = async (id, data) => {
-  const response = await api.put(`/categories/${id}`, data);
-  return response.data.data;
-};
+export const updateCategory = (id, data) => api.put(`/categories/${id}`, data);
 
-export const deleteCategory = async (id) => {
-  const response = await api.delete(`/categories/${id}`);
-  return response.data;
-};
+export const deleteCategory = (id) => api.delete(`/categories/${id}`);
 
-export const toggleCategoryStatus = async (id) => {
-  const response = await api.put(`/categories/${id}/status`);
-  return response.data.data;
-};
+export const toggleCategoryStatus = (id) => api.put(`/categories/${id}/status`);
 
-// --- Sub Categories ---
-export const getSubCategories = async (mainId) => {
-  const response = await api.get(`/categories/${mainId}/sub`);
-  return response.data.data || [];
-};
+export const getSubCategories = (mainId) => api.get(`/categories/${mainId}/sub`);
 
-export const createSubCategory = async (data) => {
-  const response = await api.post("/categories/sub", data);
-  return response.data.data;
-};
+export const createSubCategory = (data) => api.post("/categories/sub", data);
 
-export const updateSubCategory = async (id, data) => {
-  const response = await api.put(`/categories/sub/${id}`, data);
-  return response.data.data;
-};
+export const updateSubCategory = (id, data) => api.put(`/categories/sub/${id}`, data);
 
-export const deleteSubCategory = async (id) => {
-  const response = await api.delete(`/categories/sub/${id}`);
-  return response.data;
-};
+export const deleteSubCategory = (id) => api.delete(`/categories/sub/${id}`);
 
-// --- Child Categories ---
-export const getChildCategories = async (subId) => {
-  const response = await api.get(`/categories/sub/${subId}/child`);
-  return response.data.data || [];
-};
+export const getChildCategories = (subId) => api.get(`/categories/sub/${subId}/child`);
 
-export const createChildCategory = async (data) => {
-  const response = await api.post("/categories/child", data);
-  return response.data.data;
-};
+export const createChildCategory = (data) => api.post("/categories/child", data);
 
-export const updateChildCategory = async (id, data) => {
-  const response = await api.put(`/categories/child/${id}`, data);
-  return response.data.data;
-};
+export const updateChildCategory = (id, data) => api.put(`/categories/child/${id}`, data);
 
-export const deleteChildCategory = async (id) => {
-  const response = await api.delete(`/categories/child/${id}`);
-  return response.data;
-};
+export const deleteChildCategory = (id) => api.delete(`/categories/child/${id}`);
 
-// --- Hierarchy (all-in-one) ---
-export const getCategoryHierarchy = async () => {
-  const response = await api.get("/categories/hierarchy");
-  return response.data.data || [];
-};
+export const getCategoryHierarchy = () => api.get("/categories/hierarchy");
 
-export const getAllCategories = async () => {
-  const response = await api.get("/categories/all");
-  return response.data.data || [];
-};
+export const getAllCategories = () => api.get("/categories/all");

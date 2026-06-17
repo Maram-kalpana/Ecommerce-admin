@@ -158,7 +158,18 @@ export const updateCategory = async (req, res) => {
 
     await query(
       "UPDATE categories SET name = ?, slug = ?, description = ?, image = COALESCE(?, image), icon = ?, status = ?, sort_order = ?, meta_title = ?, meta_description = ? WHERE id = ?",
-      [name || existing[0].name, slug, description !== undefined ? description : existing[0].description, image, icon || null, status || existing[0].status, sort_order !== undefined ? sort_order : existing[0].sort_order, meta_title || null, meta_description || null, categoryId]
+      [
+        name || existing[0].name,
+        slug,
+        description !== undefined ? description : existing[0].description,
+        image ?? null,
+        icon ?? existing[0].icon ?? null,
+        status || existing[0].status,
+        sort_order !== undefined ? sort_order : existing[0].sort_order,
+        meta_title ?? existing[0].meta_title ?? null,
+        meta_description ?? existing[0].meta_description ?? null,
+        categoryId,
+      ]
     );
 
     const category = await query("SELECT * FROM categories WHERE id = ?", [categoryId]);
@@ -294,7 +305,18 @@ export const updateSubCategory = async (req, res) => {
 
     await query(
       "UPDATE sub_categories SET name = ?, slug = ?, main_category_id = ?, description = ?, image = COALESCE(?, image), status = ?, sort_order = ?, meta_title = ?, meta_description = ? WHERE id = ?",
-      [name || existing[0].name, slug, main_category_id || existing[0].main_category_id, description !== undefined ? description : existing[0].description, image, status || existing[0].status, sort_order !== undefined ? sort_order : existing[0].sort_order, meta_title || null, meta_description || null, subId]
+      [
+        name || existing[0].name,
+        slug,
+        main_category_id || existing[0].main_category_id,
+        description !== undefined ? description : existing[0].description,
+        image ?? null,
+        status || existing[0].status,
+        sort_order !== undefined ? sort_order : existing[0].sort_order,
+        meta_title ?? existing[0].meta_title ?? null,
+        meta_description ?? existing[0].meta_description ?? null,
+        subId,
+      ]
     );
 
     const subCategory = await query("SELECT * FROM sub_categories WHERE id = ?", [subId]);
@@ -392,7 +414,18 @@ export const updateChildCategory = async (req, res) => {
 
     await query(
       "UPDATE child_categories SET name = ?, slug = ?, sub_category_id = ?, description = ?, image = COALESCE(?, image), status = ?, sort_order = ?, meta_title = ?, meta_description = ? WHERE id = ?",
-      [name || existing[0].name, slug, sub_category_id || existing[0].sub_category_id, description !== undefined ? description : existing[0].description, image, status || existing[0].status, sort_order !== undefined ? sort_order : existing[0].sort_order, meta_title || null, meta_description || null, childId]
+      [
+        name || existing[0].name,
+        slug,
+        sub_category_id || existing[0].sub_category_id,
+        description !== undefined ? description : existing[0].description,
+        image ?? null,
+        status || existing[0].status,
+        sort_order !== undefined ? sort_order : existing[0].sort_order,
+        meta_title ?? existing[0].meta_title ?? null,
+        meta_description ?? existing[0].meta_description ?? null,
+        childId,
+      ]
     );
 
     const childCategory = await query("SELECT * FROM child_categories WHERE id = ?", [childId]);

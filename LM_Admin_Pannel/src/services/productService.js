@@ -1,109 +1,54 @@
 import api from "./api";
 
-export const getProducts = async (params = {}) => {
-  const response = await api.get("/products", { params });
-  return response.data;
-};
+export const getProducts = (params = {}) => api.get("/products", { params });
 
-export const getProduct = async (id) => {
-  const response = await api.get(`/products/${id}`);
-  return response.data.data;
-};
+export const getProduct = (id) => api.get(`/products/${id}`);
 
-export const createProduct = async (data) => {
-  // If data is FormData (for file upload), don't set Content-Type
+export const createProduct = (data) => {
   const isFormData = data instanceof FormData;
-  const response = await api.post("/products", data, {
+  return api.post("/products", data, {
     headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
   });
-  return response.data.data;
 };
 
-export const updateProduct = async (id, data) => {
+export const updateProduct = (id, data) => {
   const isFormData = data instanceof FormData;
-  const response = await api.put(`/products/${id}`, data, {
+  return api.put(`/products/${id}`, data, {
     headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
   });
-  return response.data.data;
 };
 
-export const deleteProduct = async (id) => {
-  const response = await api.delete(`/products/${id}`);
-  return response.data;
-};
+export const deleteProduct = (id) => api.delete(`/products/${id}`);
 
-export const bulkDeleteProducts = async (ids) => {
-  const response = await api.post("/products/bulk-delete", { ids });
-  return response.data;
-};
+export const bulkDeleteProducts = (ids) => api.post("/products/bulk-delete", { ids });
 
-export const toggleFeatured = async (id) => {
-  const response = await api.put(`/products/${id}/featured`);
-  return response.data.data;
-};
+export const toggleFeatured = (id) => api.put(`/products/${id}/featured`);
 
-export const toggleTrending = async (id) => {
-  const response = await api.put(`/products/${id}/trending`);
-  return response.data.data;
-};
+export const toggleTrending = (id) => api.put(`/products/${id}/trending`);
 
-export const toggleBestSeller = async (id) => {
-  const response = await api.put(`/products/${id}/best-seller`);
-  return response.data.data;
-};
+export const toggleBestSeller = (id) => api.put(`/products/${id}/best-seller`);
 
-export const updateProductStatus = async (id, status) => {
-  const response = await api.put(`/products/${id}/status`, { status });
-  return response.data.data;
-};
+export const updateProductStatus = (id, status) => api.put(`/products/${id}/status`, { status });
 
-export const updateStock = async (id, stock) => {
-  const response = await api.put(`/products/${id}/stock`, { stock });
-  return response.data.data;
-};
+export const updateStock = (id, stock) => api.put(`/products/${id}/stock`, { stock });
 
-// === Variant Options API ===
+export const getVariantOptions = (productId) => api.get(`/products/${productId}/variant-options`);
 
-export const getVariantOptions = async (productId) => {
-  const response = await api.get(`/products/${productId}/variant-options`);
-  return response.data.data;
-};
+export const createVariantOption = (productId, data) =>
+  api.post(`/products/${productId}/variant-options`, data);
 
-export const createVariantOption = async (productId, data) => {
-  const response = await api.post(`/products/${productId}/variant-options`, data);
-  return response.data.data;
-};
+export const updateVariantOption = (productId, optionId, data) =>
+  api.put(`/products/${productId}/variant-options/${optionId}`, data);
 
-export const updateVariantOption = async (productId, optionId, data) => {
-  const response = await api.put(`/products/${productId}/variant-options/${optionId}`, data);
-  return response.data.data;
-};
+export const deleteVariantOption = (productId, optionId) =>
+  api.delete(`/products/${productId}/variant-options/${optionId}`);
 
-export const deleteVariantOption = async (productId, optionId) => {
-  const response = await api.delete(`/products/${productId}/variant-options/${optionId}`);
-  return response.data.data;
-};
+export const generateVariantCombinations = (productId) =>
+  api.post(`/products/${productId}/variant-combinations/generate`);
 
-// === Variant Combinations API ===
+export const updateVariant = (productId, variantId, data) =>
+  api.put(`/products/${productId}/variants/${variantId}`, data);
 
-export const generateVariantCombinations = async (productId) => {
-  const response = await api.post(`/products/${productId}/variant-combinations/generate`);
-  return response.data.data;
-};
+export const getProductSeo = (productId) => api.get(`/products/${productId}/seo`);
 
-export const updateVariant = async (productId, variantId, data) => {
-  const response = await api.put(`/products/${productId}/variants/${variantId}`, data);
-  return response.data.data;
-};
-
-// === Product SEO API ===
-
-export const getProductSeo = async (productId) => {
-  const response = await api.get(`/products/${productId}/seo`);
-  return response.data.data;
-};
-
-export const updateProductSeo = async (productId, data) => {
-  const response = await api.put(`/products/${productId}/seo`, data);
-  return response.data.data;
-};
+export const updateProductSeo = (productId, data) => api.put(`/products/${productId}/seo`, data);
