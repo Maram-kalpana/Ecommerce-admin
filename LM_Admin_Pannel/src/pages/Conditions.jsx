@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
 import { resolveUploadUrl } from "@/utils/imageUrl";
+import { toGoogleMapsEmbedUrl } from "@/utils/googleMaps";
 
 const quillModules = {
   toolbar: [
@@ -34,6 +35,64 @@ const quillFormats = [
   "color", "background",
   "link", "image",
 ];
+
+const PAGE_TABS = [
+  { value: "about", label: "About Us" },
+  { value: "contact", label: "Contact Us" },
+  { value: "privacy-policy", label: "Privacy Policy" },
+  { value: "terms-conditions", label: "Terms & Conditions" },
+  { value: "shipping-policy", label: "Shipping Policy" },
+  { value: "refund-policy", label: "Refund Policy" },
+];
+
+const TAB_TRIGGER_CLASS =
+  "rounded-md px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground hover:text-foreground";
+
+function EditorPreviewLayout({ editor, preview }) {
+  return (
+    <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div className="min-w-0">{editor}</div>
+      <div className="min-w-0">{preview}</div>
+    </div>
+  );
+}
+
+function EditorCard({ title, description, children }) {
+  return (
+    <Card>
+      <CardHeader className="py-3 px-4 space-y-0">
+        <CardTitle className="text-base">{title}</CardTitle>
+        {description ? <CardDescription className="text-xs mt-1">{description}</CardDescription> : null}
+      </CardHeader>
+      <CardContent className="px-4 pb-4 pt-0">{children}</CardContent>
+    </Card>
+  );
+}
+
+function LivePreviewCard({ children }) {
+  return (
+    <Card className="border-primary/20 shadow-sm">
+      <CardHeader className="py-2 px-4 bg-secondary/30 border-b">
+        <CardTitle className="text-xs font-medium flex items-center gap-1.5 text-primary">
+          <Eye className="w-3.5 h-3.5" /> Live Website Preview
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="p-4 pt-3">{children}</CardContent>
+    </Card>
+  );
+}
+
+function PolicyPreview({ title, content, fallbackTitle }) {
+  return (
+    <>
+      <h1 className="text-xl font-bold text-foreground leading-tight">{title || fallbackTitle}</h1>
+      <div
+        className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none mt-2"
+        dangerouslySetInnerHTML={{ __html: content || "<p>Write content to see live preview.</p>" }}
+      />
+    </>
+  );
+}
 
 export default function Conditions() {
   const queryClient = useQueryClient();
@@ -166,23 +225,24 @@ export default function Conditions() {
   };
 
   return (
-    <div className="p-4 md:p-6 max-w-[1400px] mx-auto space-y-6">
+    <div className="p-4 md:p-6 max-w-[1400px] mx-auto space-y-4">
       <div>
-        <h1 className="text-2xl font-heading font-bold text-foreground">Conditions & Policies</h1>
+        <h1 className="text-2xl font-heading font-bold text-foreground">Pages</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage legal, content, contact pages and policies shown on the main store.
+          Manage store content, contact info, and legal policies.
         </p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full flex flex-wrap justify-start gap-1 border-b rounded-none bg-transparent p-0 h-auto">
-          <TabsTrigger value="about" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 text-sm font-medium data-[state=active]:text-primary text-muted-foreground">About Us</TabsTrigger>
-          <TabsTrigger value="contact" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 text-sm font-medium data-[state=active]:text-primary text-muted-foreground">Contact Us</TabsTrigger>
-          <TabsTrigger value="privacy-policy" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 text-sm font-medium data-[state=active]:text-primary text-muted-foreground">Privacy Policy</TabsTrigger>
-          <TabsTrigger value="terms-conditions" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 text-sm font-medium data-[state=active]:text-primary text-muted-foreground">Terms & Conditions</TabsTrigger>
-          <TabsTrigger value="shipping-policy" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 text-sm font-medium data-[state=active]:text-primary text-muted-foreground">Shipping Policy</TabsTrigger>
-          <TabsTrigger value="refund-policy" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 text-sm font-medium data-[state=active]:text-primary text-muted-foreground">Refund Policy</TabsTrigger>
-        </TabsList>
+        <div className="sticky top-16 z-20 -mx-4 md:-mx-6 px-4 md:px-6 py-2 bg-background/95 backdrop-blur-md border-b border-border">
+          <TabsList className="inline-flex h-auto w-full min-w-0 flex-nowrap justify-start gap-1 overflow-x-auto rounded-lg bg-secondary/50 p-1">
+            {PAGE_TABS.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value} className={TAB_TRIGGER_CLASS}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         {isPageLoading ? (
           <div className="flex items-center justify-center py-12">
@@ -191,25 +251,21 @@ export default function Conditions() {
         ) : (
           <>
             {/* ════ ABOUT US TAB ════ */}
-            <TabsContent value="about" className="mt-6 flex flex-col xl:flex-row gap-6">
-              <div className="flex-1 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>About Us Editor</CardTitle>
-                    <CardDescription>Redesigned simple structure: Title, Rich Text, Image</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleSaveAbout} className="space-y-4">
+            <TabsContent value="about">
+              <EditorPreviewLayout
+                editor={
+                  <EditorCard title="About Us Editor" description="Title, rich text, and image">
+                    <form onSubmit={handleSaveAbout} className="space-y-3">
                       <div>
                         <Label htmlFor="about-title">Title</Label>
-                        <Input 
-                          id="about-title" 
-                          value={aboutForm.title} 
-                          onChange={(e) => setAboutForm({ ...aboutForm, title: e.target.value })} 
+                        <Input
+                          id="about-title"
+                          value={aboutForm.title}
+                          onChange={(e) => setAboutForm({ ...aboutForm, title: e.target.value })}
                           placeholder="e.g. Our Story"
+                          className="mt-1"
                         />
                       </div>
-                      
                       <div>
                         <Label>Content (Rich Text)</Label>
                         <div className="rich-editor-wrapper mt-1">
@@ -222,17 +278,16 @@ export default function Conditions() {
                           />
                         </div>
                       </div>
-
                       <div>
                         <Label>About Image</Label>
-                        <div className="mt-1 flex items-center gap-4">
-                          <label className="flex flex-col items-center justify-center px-4 py-6 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary bg-secondary/20 transition">
-                            <Upload className="w-6 h-6 text-muted-foreground" />
-                            <span className="text-xs text-muted-foreground mt-2">Upload Image</span>
+                        <div className="mt-1 flex items-center gap-3">
+                          <label className="flex flex-col items-center justify-center px-3 py-4 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary bg-secondary/20 transition">
+                            <Upload className="w-5 h-5 text-muted-foreground" />
+                            <span className="text-xs text-muted-foreground mt-1">Upload</span>
                             <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
                           </label>
                           {aboutImagePreview && (
-                            <div className="relative w-36 h-24 border rounded overflow-hidden">
+                            <div className="relative w-28 h-20 border rounded overflow-hidden">
                               <img src={aboutImagePreview} alt="About preview" className="w-full h-full object-cover" />
                               <button
                                 type="button"
@@ -248,174 +303,171 @@ export default function Conditions() {
                           )}
                         </div>
                       </div>
-
-                      <Button type="submit" disabled={updateMutation.isPending}>
+                      <Button type="submit" disabled={updateMutation.isPending} size="sm">
                         {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Save Changes
                       </Button>
                     </form>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Live Preview Panel */}
-              <div className="w-full xl:w-[480px]">
-                <Card className="h-full border-primary/20 shadow-md">
-                  <CardHeader className="bg-secondary/40 border-b">
-                    <CardTitle className="text-sm flex items-center gap-2 text-primary">
-                      <Eye className="w-4 h-4" /> Live Website Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-6">
+                  </EditorCard>
+                }
+                preview={
+                  <LivePreviewCard>
                     {aboutImagePreview && (
-                      <div className="w-full h-56 rounded-xl overflow-hidden bg-muted">
+                      <div className="w-full h-32 rounded-lg overflow-hidden bg-muted mb-3">
                         <img src={aboutImagePreview} alt="About Page Image" className="w-full h-full object-cover" />
                       </div>
                     )}
-                    <div className="space-y-3">
-                      <h1 className="text-3xl font-bold font-heading text-foreground tracking-tight">
-                        {aboutForm.title || "About Us Title"}
-                      </h1>
-                      <div 
-                        className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none"
-                        dangerouslySetInnerHTML={{ __html: aboutForm.content || "<p>Provide page content in the editor to see it here.</p>" }}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+                    <h1 className="text-xl font-bold font-heading text-foreground leading-tight">
+                      {aboutForm.title || "About Us Title"}
+                    </h1>
+                    <div
+                      className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none mt-2"
+                      dangerouslySetInnerHTML={{ __html: aboutForm.content || "<p>Provide page content in the editor to see it here.</p>" }}
+                    />
+                  </LivePreviewCard>
+                }
+              />
             </TabsContent>
 
             {/* ════ CONTACT US TAB ════ */}
-            <TabsContent value="contact" className="mt-6 flex flex-col xl:flex-row gap-6">
-              <div className="flex-1 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Contact Details</CardTitle>
-                    <CardDescription>Update physical store, emails, and social details</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleSaveContact} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <TabsContent value="contact">
+              <EditorPreviewLayout
+                editor={
+                  <EditorCard title="Contact Details" description="Update store contact information">
+                    <form onSubmit={handleSaveContact} className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="storeName">Store Name</Label>
-                        <Input id="storeName" value={contactForm.storeName} onChange={(e) => setContactForm({ ...contactForm, storeName: e.target.value })} placeholder="LM Shopping Mall" />
+                        <Input id="storeName" className="mt-1" value={contactForm.storeName} onChange={(e) => setContactForm({ ...contactForm, storeName: e.target.value })} placeholder="LM Shopping Mall" />
                       </div>
                       <div>
                         <Label htmlFor="contact-email">Email Address</Label>
-                        <Input id="contact-email" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="contact@domain.com" />
+                        <Input id="contact-email" className="mt-1" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="contact@domain.com" />
                       </div>
                       <div>
                         <Label htmlFor="contact-mobile">Mobile Number</Label>
-                        <Input id="contact-mobile" value={contactForm.mobile} onChange={(e) => setContactForm({ ...contactForm, mobile: e.target.value })} placeholder="+91 9876543210" />
+                        <Input id="contact-mobile" className="mt-1" value={contactForm.mobile} onChange={(e) => setContactForm({ ...contactForm, mobile: e.target.value })} placeholder="+91 9876543210" />
                       </div>
                       <div>
                         <Label htmlFor="contact-alt-mobile">Alternate Mobile</Label>
-                        <Input id="contact-alt-mobile" value={contactForm.alternateMobile} onChange={(e) => setContactForm({ ...contactForm, alternateMobile: e.target.value })} placeholder="+91 9998887776" />
+                        <Input id="contact-alt-mobile" className="mt-1" value={contactForm.alternateMobile} onChange={(e) => setContactForm({ ...contactForm, alternateMobile: e.target.value })} placeholder="+91 9998887776" />
                       </div>
                       <div>
                         <Label htmlFor="whatsapp">WhatsApp Number</Label>
-                        <Input id="whatsapp" value={contactForm.whatsappNumber} onChange={(e) => setContactForm({ ...contactForm, whatsappNumber: e.target.value })} placeholder="+91 9876543210" />
+                        <Input id="whatsapp" className="mt-1" value={contactForm.whatsappNumber} onChange={(e) => setContactForm({ ...contactForm, whatsappNumber: e.target.value })} placeholder="+91 9876543210" />
                       </div>
                       <div>
                         <Label htmlFor="gmaps">Google Maps URL</Label>
-                        <Input id="gmaps" value={contactForm.googleMapsUrl} onChange={(e) => setContactForm({ ...contactForm, googleMapsUrl: e.target.value })} placeholder="https://maps.google.com/..." />
+                        <Input id="gmaps" className="mt-1" value={contactForm.googleMapsUrl} onChange={(e) => setContactForm({ ...contactForm, googleMapsUrl: e.target.value })} placeholder="https://maps.google.com/..." />
                       </div>
                       <div className="md:col-span-2">
                         <Label htmlFor="address">Store Address</Label>
-                        <Textarea id="address" value={contactForm.address} onChange={(e) => setContactForm({ ...contactForm, address: e.target.value })} placeholder="123 Shopping Plaza, City Centre..." rows={3} />
+                        <Textarea id="address" className="mt-1" value={contactForm.address} onChange={(e) => setContactForm({ ...contactForm, address: e.target.value })} placeholder="123 Shopping Plaza, City Centre..." rows={2} />
                       </div>
                       <div className="md:col-span-2">
-                        <Button type="submit" disabled={updateMutation.isPending}>
+                        <Button type="submit" size="sm" disabled={updateMutation.isPending}>
                           {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                           Save Contact Us
                         </Button>
                       </div>
                     </form>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Contact Live Preview */}
-              <div className="w-full xl:w-[480px]">
-                <Card className="h-full border-primary/20 shadow-md">
-                  <CardHeader className="bg-secondary/40 border-b">
-                    <CardTitle className="text-sm flex items-center gap-2 text-primary">
-                      <Eye className="w-4 h-4" /> Live Website Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-6">
-                    <div>
-                      <h2 className="text-2xl font-bold text-foreground">{contactForm.storeName || "Store Name"}</h2>
-                      <p className="text-sm text-muted-foreground mt-1">Get in touch with us</p>
-                    </div>
-
-                    <div className="space-y-4">
-                      {contactForm.address && (
-                        <div className="flex gap-3 text-sm text-foreground/80">
-                          <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-semibold text-foreground">Address</p>
-                            <p>{contactForm.address}</p>
+                  </EditorCard>
+                }
+                preview={
+                  <LivePreviewCard>
+                    <h2 className="text-xl font-bold text-foreground leading-tight">{contactForm.storeName || "Store Name"}</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">Get in touch with us</p>
+                    <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-3">
+                        {contactForm.address && (
+                          <div className="flex gap-2 text-sm text-foreground/80">
+                            <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                            <div>
+                              <p className="font-semibold text-foreground text-xs">Address</p>
+                              <p className="text-sm">{contactForm.address}</p>
+                            </div>
                           </div>
-                        </div>
-                      )}
-
-                      {contactForm.email && (
-                        <div className="flex gap-3 text-sm text-foreground/80">
-                          <Mail className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-semibold text-foreground">Email</p>
-                            <p>{contactForm.email}</p>
+                        )}
+                        {contactForm.email && (
+                          <div className="flex gap-2 text-sm text-foreground/80">
+                            <Mail className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                            <div>
+                              <p className="font-semibold text-foreground text-xs">Email</p>
+                              <p className="text-sm">{contactForm.email}</p>
+                            </div>
                           </div>
-                        </div>
-                      )}
-
-                      {(contactForm.mobile || contactForm.alternateMobile) && (
-                        <div className="flex gap-3 text-sm text-foreground/80">
-                          <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-semibold text-foreground">Phone</p>
-                            <p>{contactForm.mobile} {contactForm.alternateMobile ? `/ ${contactForm.alternateMobile}` : ""}</p>
+                        )}
+                        {(contactForm.mobile || contactForm.alternateMobile) && (
+                          <div className="flex gap-2 text-sm text-foreground/80">
+                            <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                            <div>
+                              <p className="font-semibold text-foreground text-xs">Phone</p>
+                              <p className="text-sm">
+                                {contactForm.mobile}
+                                {contactForm.alternateMobile ? ` / ${contactForm.alternateMobile}` : ""}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      )}
-
-                      {contactForm.whatsappNumber && (
-                        <div className="flex gap-3 text-sm text-foreground/80">
-                          <Phone className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-semibold text-foreground">WhatsApp</p>
-                            <p>{contactForm.whatsappNumber}</p>
+                        )}
+                        {contactForm.whatsappNumber && (
+                          <div className="flex gap-2 text-sm text-foreground/80">
+                            <Phone className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                            <div>
+                              <p className="font-semibold text-foreground text-xs">WhatsApp</p>
+                              <p className="text-sm">{contactForm.whatsappNumber}</p>
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {contactForm.googleMapsUrl && (
-                      <div className="border border-border rounded-lg overflow-hidden h-40 bg-muted flex items-center justify-center">
-                        <p className="text-xs text-muted-foreground text-center px-4">
-                          Google Map Integrated successfully.<br/>
-                          <a href={contactForm.googleMapsUrl} target="_blank" rel="noreferrer" className="text-primary underline mt-1 block">View Live Maps</a>
-                        </p>
+                        )}
+                        {!contactForm.address && !contactForm.email && !contactForm.mobile && !contactForm.alternateMobile && !contactForm.whatsappNumber && (
+                          <p className="text-sm text-muted-foreground">Fill in contact details to preview them here.</p>
+                        )}
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+                      <div className="min-h-[280px] md:min-h-[320px]">
+                        {(() => {
+                          const embedUrl = toGoogleMapsEmbedUrl(contactForm.googleMapsUrl);
+                          if (embedUrl) {
+                            return (
+                              <iframe
+                                title="Google Map"
+                                src={embedUrl}
+                                className="w-full h-full min-h-[280px] md:min-h-[320px] rounded-lg border border-border"
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                allowFullScreen
+                              />
+                            );
+                          }
+                          if (contactForm.googleMapsUrl) {
+                            return (
+                              <div className="min-h-[280px] rounded-lg border border-border bg-muted flex flex-col items-center justify-center gap-2 px-3 text-center">
+                                <MapPin className="w-6 h-6 text-muted-foreground" />
+                                <p className="text-xs text-muted-foreground">This map link cannot be embedded.</p>
+                                <a href={contactForm.googleMapsUrl} target="_blank" rel="noreferrer" className="text-xs text-primary underline">Open in Google Maps</a>
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="min-h-[280px] rounded-lg border border-dashed border-border bg-muted/50 flex flex-col items-center justify-center gap-2 px-3 text-center">
+                              <MapPin className="w-6 h-6 text-muted-foreground/60" />
+                              <p className="text-xs text-muted-foreground">Add a Google Maps URL to display the map.</p>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  </LivePreviewCard>
+                }
+              />
             </TabsContent>
 
             {/* ════ PRIVACY POLICY TAB ════ */}
-            <TabsContent value="privacy-policy" className="mt-6 flex flex-col xl:flex-row gap-6">
-              <div className="flex-1 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Privacy Policy Editor</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("privacy-policy", privacyForm); }} className="space-y-4">
+            <TabsContent value="privacy-policy">
+              <EditorPreviewLayout
+                editor={
+                  <EditorCard title="Privacy Policy Editor">
+                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("privacy-policy", privacyForm); }} className="space-y-3">
                       <div>
                         <Label htmlFor="privacy-title">Title</Label>
-                        <Input id="privacy-title" value={privacyForm.title} onChange={(e) => setPrivacyForm({ ...privacyForm, title: e.target.value })} placeholder="Privacy Policy" />
+                        <Input id="privacy-title" className="mt-1" value={privacyForm.title} onChange={(e) => setPrivacyForm({ ...privacyForm, title: e.target.value })} placeholder="Privacy Policy" />
                       </div>
                       <div>
                         <Label>Content (Rich Text)</Label>
@@ -423,43 +475,30 @@ export default function Conditions() {
                           <ReactQuill theme="snow" value={privacyForm.content} onChange={(content) => setPrivacyForm({ ...privacyForm, content })} modules={quillModules} formats={quillFormats} />
                         </div>
                       </div>
-                      <Button type="submit" disabled={updateMutation.isPending}>
+                      <Button type="submit" size="sm" disabled={updateMutation.isPending}>
                         {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Save Privacy Policy
                       </Button>
                     </form>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Preview */}
-              <div className="w-full xl:w-[480px]">
-                <Card className="h-full border-primary/20 shadow-md">
-                  <CardHeader className="bg-secondary/40 border-b">
-                    <CardTitle className="text-sm flex items-center gap-2 text-primary">
-                      <Eye className="w-4 h-4" /> Live Website Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-4">
-                    <h1 className="text-2xl font-bold text-foreground">{privacyForm.title || "Privacy Policy"}</h1>
-                    <div className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none" dangerouslySetInnerHTML={{ __html: privacyForm.content || "<p>Write policy to see live preview.</p>" }} />
-                  </CardContent>
-                </Card>
-              </div>
+                  </EditorCard>
+                }
+                preview={
+                  <LivePreviewCard>
+                    <PolicyPreview title={privacyForm.title} content={privacyForm.content} fallbackTitle="Privacy Policy" />
+                  </LivePreviewCard>
+                }
+              />
             </TabsContent>
 
             {/* ════ TERMS & CONDITIONS TAB ════ */}
-            <TabsContent value="terms-conditions" className="mt-6 flex flex-col xl:flex-row gap-6">
-              <div className="flex-1 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Terms & Conditions Editor</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("terms-conditions", termsForm); }} className="space-y-4">
+            <TabsContent value="terms-conditions">
+              <EditorPreviewLayout
+                editor={
+                  <EditorCard title="Terms & Conditions Editor">
+                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("terms-conditions", termsForm); }} className="space-y-3">
                       <div>
                         <Label htmlFor="terms-title">Title</Label>
-                        <Input id="terms-title" value={termsForm.title} onChange={(e) => setTermsForm({ ...termsForm, title: e.target.value })} placeholder="Terms & Conditions" />
+                        <Input id="terms-title" className="mt-1" value={termsForm.title} onChange={(e) => setTermsForm({ ...termsForm, title: e.target.value })} placeholder="Terms & Conditions" />
                       </div>
                       <div>
                         <Label>Content (Rich Text)</Label>
@@ -467,43 +506,30 @@ export default function Conditions() {
                           <ReactQuill theme="snow" value={termsForm.content} onChange={(content) => setTermsForm({ ...termsForm, content })} modules={quillModules} formats={quillFormats} />
                         </div>
                       </div>
-                      <Button type="submit" disabled={updateMutation.isPending}>
+                      <Button type="submit" size="sm" disabled={updateMutation.isPending}>
                         {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Save Terms
                       </Button>
                     </form>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Preview */}
-              <div className="w-full xl:w-[480px]">
-                <Card className="h-full border-primary/20 shadow-md">
-                  <CardHeader className="bg-secondary/40 border-b">
-                    <CardTitle className="text-sm flex items-center gap-2 text-primary">
-                      <Eye className="w-4 h-4" /> Live Website Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-4">
-                    <h1 className="text-2xl font-bold text-foreground">{termsForm.title || "Terms & Conditions"}</h1>
-                    <div className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none" dangerouslySetInnerHTML={{ __html: termsForm.content || "<p>Write terms to see live preview.</p>" }} />
-                  </CardContent>
-                </Card>
-              </div>
+                  </EditorCard>
+                }
+                preview={
+                  <LivePreviewCard>
+                    <PolicyPreview title={termsForm.title} content={termsForm.content} fallbackTitle="Terms & Conditions" />
+                  </LivePreviewCard>
+                }
+              />
             </TabsContent>
 
             {/* ════ SHIPPING POLICY TAB ════ */}
-            <TabsContent value="shipping-policy" className="mt-6 flex flex-col xl:flex-row gap-6">
-              <div className="flex-1 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Shipping Policy Editor</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("shipping-policy", shippingForm); }} className="space-y-4">
+            <TabsContent value="shipping-policy">
+              <EditorPreviewLayout
+                editor={
+                  <EditorCard title="Shipping Policy Editor">
+                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("shipping-policy", shippingForm); }} className="space-y-3">
                       <div>
                         <Label htmlFor="shipping-title">Title</Label>
-                        <Input id="shipping-title" value={shippingForm.title} onChange={(e) => setShippingForm({ ...shippingForm, title: e.target.value })} placeholder="Shipping Policy" />
+                        <Input id="shipping-title" className="mt-1" value={shippingForm.title} onChange={(e) => setShippingForm({ ...shippingForm, title: e.target.value })} placeholder="Shipping Policy" />
                       </div>
                       <div>
                         <Label>Content (Rich Text)</Label>
@@ -511,43 +537,30 @@ export default function Conditions() {
                           <ReactQuill theme="snow" value={shippingForm.content} onChange={(content) => setShippingForm({ ...shippingForm, content })} modules={quillModules} formats={quillFormats} />
                         </div>
                       </div>
-                      <Button type="submit" disabled={updateMutation.isPending}>
+                      <Button type="submit" size="sm" disabled={updateMutation.isPending}>
                         {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Save Shipping Policy
                       </Button>
                     </form>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Preview */}
-              <div className="w-full xl:w-[480px]">
-                <Card className="h-full border-primary/20 shadow-md">
-                  <CardHeader className="bg-secondary/40 border-b">
-                    <CardTitle className="text-sm flex items-center gap-2 text-primary">
-                      <Eye className="w-4 h-4" /> Live Website Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-4">
-                    <h1 className="text-2xl font-bold text-foreground">{shippingForm.title || "Shipping Policy"}</h1>
-                    <div className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none" dangerouslySetInnerHTML={{ __html: shippingForm.content || "<p>Write policy to see live preview.</p>" }} />
-                  </CardContent>
-                </Card>
-              </div>
+                  </EditorCard>
+                }
+                preview={
+                  <LivePreviewCard>
+                    <PolicyPreview title={shippingForm.title} content={shippingForm.content} fallbackTitle="Shipping Policy" />
+                  </LivePreviewCard>
+                }
+              />
             </TabsContent>
 
             {/* ════ REFUND POLICY TAB ════ */}
-            <TabsContent value="refund-policy" className="mt-6 flex flex-col xl:flex-row gap-6">
-              <div className="flex-1 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Refund Policy Editor</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("refund-policy", refundForm); }} className="space-y-4">
+            <TabsContent value="refund-policy">
+              <EditorPreviewLayout
+                editor={
+                  <EditorCard title="Refund Policy Editor">
+                    <form onSubmit={(e) => { e.preventDefault(); handleSavePolicy("refund-policy", refundForm); }} className="space-y-3">
                       <div>
                         <Label htmlFor="refund-title">Title</Label>
-                        <Input id="refund-title" value={refundForm.title} onChange={(e) => setRefundForm({ ...refundForm, title: e.target.value })} placeholder="Refund Policy" />
+                        <Input id="refund-title" className="mt-1" value={refundForm.title} onChange={(e) => setRefundForm({ ...refundForm, title: e.target.value })} placeholder="Refund Policy" />
                       </div>
                       <div>
                         <Label>Content (Rich Text)</Label>
@@ -555,29 +568,19 @@ export default function Conditions() {
                           <ReactQuill theme="snow" value={refundForm.content} onChange={(content) => setRefundForm({ ...refundForm, content })} modules={quillModules} formats={quillFormats} />
                         </div>
                       </div>
-                      <Button type="submit" disabled={updateMutation.isPending}>
+                      <Button type="submit" size="sm" disabled={updateMutation.isPending}>
                         {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Save Refund Policy
                       </Button>
                     </form>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Preview */}
-              <div className="w-full xl:w-[480px]">
-                <Card className="h-full border-primary/20 shadow-md">
-                  <CardHeader className="bg-secondary/40 border-b">
-                    <CardTitle className="text-sm flex items-center gap-2 text-primary">
-                      <Eye className="w-4 h-4" /> Live Website Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-4">
-                    <h1 className="text-2xl font-bold text-foreground">{refundForm.title || "Refund Policy"}</h1>
-                    <div className="prose prose-sm dark:prose-invert text-foreground/80 max-w-none" dangerouslySetInnerHTML={{ __html: refundForm.content || "<p>Write policy to see live preview.</p>" }} />
-                  </CardContent>
-                </Card>
-              </div>
+                  </EditorCard>
+                }
+                preview={
+                  <LivePreviewCard>
+                    <PolicyPreview title={refundForm.title} content={refundForm.content} fallbackTitle="Refund Policy" />
+                  </LivePreviewCard>
+                }
+              />
             </TabsContent>
           </>
         )}

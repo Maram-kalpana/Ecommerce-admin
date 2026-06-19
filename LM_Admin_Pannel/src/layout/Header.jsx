@@ -1,4 +1,4 @@
-import { Search, ExternalLink, LogOut, User, Store, ChevronDown, X, Moon, Sun, Loader2 } from "lucide-react";
+import { Search, ExternalLink, LogOut, User, Store, ChevronDown, X, Moon, Sun, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { logout as logoutApi } from "@/services/authService";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { useSidebar } from "./SidebarContext";
 import { useQuery } from "@tanstack/react-query";
 import { getProfile } from "@/services/authService";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useStoreBranding } from "@/contexts/StoreBrandingContext";
 
 // const notifications = [
 //   { text: "New order #ORD-1006 received", time: "5m ago", unread: true },
@@ -55,6 +56,7 @@ function SlidePanel({ open, onClose, title, children }) {
 export function Header() {
   const { collapsed } = useSidebar();
   const navigate = useNavigate();
+  const { logoUrl, storeName, logoSize } = useStoreBranding();
   const { data: adminProfile } = useQuery({
     queryKey: ["adminProfile"],
     queryFn: () => getProfile().then((r) => r.data || {}),
@@ -96,7 +98,23 @@ export function Header() {
         className="fixed top-0 right-0 z-30 h-16 bg-card/95 backdrop-blur-md border-b border-border flex items-center justify-between px-6 transition-all duration-300"
         style={{ left: collapsed ? 72 : 260 }}
       >
-        <div className="relative max-w-md flex-1">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={storeName}
+              style={{ width: Math.min(logoSize, 32), height: Math.min(logoSize, 32) }}
+              className="rounded-md object-contain shrink-0 hidden sm:block"
+            />
+          ) : (
+            <div
+              style={{ width: 32, height: 32 }}
+              className="rounded-md bg-primary flex items-center justify-center shrink-0 hidden sm:flex shadow-sm shadow-primary/20"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
+            </div>
+          )}
+          <div className="relative max-w-md flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
@@ -105,6 +123,7 @@ export function Header() {
             placeholder="Search products, orders, customers..."
             className="w-full h-10 pl-10 pr-4 rounded-lg bg-secondary border border-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition"
           />
+        </div>
         </div>
 
         <div className="flex items-center gap-2">

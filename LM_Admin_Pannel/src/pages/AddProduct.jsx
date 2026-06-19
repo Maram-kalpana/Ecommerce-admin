@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -27,6 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { CreatableMultiInput } from "@/components/CreatableMultiInput";
 
 // ─── Helpers ───
 const specsToArray = (specs) => {
@@ -184,7 +185,7 @@ export default function AddProduct() {
   const [variantOptions, setVariantOptions] = useState([]);
   const [selectedPreset, setSelectedPreset] = useState("Size");
   const [customOptionName, setCustomOptionName] = useState("");
-  const [newOptionValues, setNewOptionValues] = useState("");
+  const [newOptionValueTags, setNewOptionValueTags] = useState([]);
   const [optionValueDrafts, setOptionValueDrafts] = useState({});
   const [variants, setVariants] = useState([]);
   const [editingVariantId, setEditingVariantId] = useState(null);
@@ -561,7 +562,7 @@ export default function AddProduct() {
       toast.error("Option name is required (e.g. Size, Color)");
       return;
     }
-    const values = parseOptionValues(newOptionValues);
+    const values = [...newOptionValueTags];
     if (values.length < 1) {
       toast.error("Add at least one option value");
       return;
@@ -583,7 +584,7 @@ export default function AddProduct() {
       setVariants((vPrev) => regenerateVariants(next, vPrev));
       return next;
     });
-    setNewOptionValues("");
+    setNewOptionValueTags([]);
     setCustomOptionName("");
   };
 
@@ -930,38 +931,40 @@ export default function AddProduct() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto] gap-3 items-end">
                     <div>
                       <Label className={labelClass}>Option Name</Label>
-                      <Select value={selectedPreset} onValueChange={setSelectedPreset}>
-                        <SelectTrigger><SelectValue placeholder="Select option" /></SelectTrigger>
-                        <SelectContent>
-                          {PRESET_OPTIONS.map((opt) => (
-                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {selectedPreset === "Custom Option" && (
-                        <Input
-                          className="mt-2"
-                          value={customOptionName}
-                          onChange={(e) => setCustomOptionName(e.target.value)}
-                          placeholder="Enter custom option name"
-                        />
-                      )}
+                      <div className={selectedPreset === "Custom Option" ? "flex gap-2" : ""}>
+                        <Select value={selectedPreset} onValueChange={setSelectedPreset}>
+                          <SelectTrigger className={`h-10 ${selectedPreset === "Custom Option" ? "w-[130px] shrink-0" : "w-full"}`}>
+                            <SelectValue placeholder="Select option" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {PRESET_OPTIONS.map((opt) => (
+                              <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {selectedPreset === "Custom Option" && (
+                          <Input
+                            value={customOptionName}
+                            onChange={(e) => setCustomOptionName(e.target.value)}
+                            placeholder="Custom name"
+                            className="h-10 flex-1"
+                          />
+                        )}
+                      </div>
                     </div>
                     <div>
                       <Label className={labelClass}>Option Values</Label>
-                      <Textarea
-                        value={newOptionValues}
-                        onChange={(e) => setNewOptionValues(e.target.value)}
-                        placeholder={"Small\nMedium\nLarge\nXL"}
-                        rows={3}
+                      <CreatableMultiInput
+                        values={newOptionValueTags}
+                        onChange={setNewOptionValueTags}
+                        placeholder="Small, Medium, Large, XL"
                       />
-                      <p className="text-xs text-muted-foreground mt-1">One per line or comma-separated</p>
                     </div>
-                    <div className="flex items-end">
-                      <Button onClick={handleAddOption} className="w-full">
+                    <div className="md:pb-0">
+                      <Button onClick={handleAddOption} className="h-10 w-full md:w-auto md:min-w-[120px]">
                         <Plus className="w-4 h-4 mr-2" /> Add Option
                       </Button>
                     </div>
@@ -1045,7 +1048,6 @@ export default function AddProduct() {
                       <thead>
                         <tr className="border-b border-border">
                           <th className="text-left py-2 px-3 font-medium text-muted-foreground">Variant</th>
-                          <th className="text-left py-2 px-3 font-medium text-muted-foreground">SKU</th>
                           <th className="text-left py-2 px-3 font-medium text-muted-foreground">Price (₹)</th>
                           <th className="text-left py-2 px-3 font-medium text-muted-foreground">Offer Price (₹)</th>
                           <th className="text-left py-2 px-3 font-medium text-muted-foreground">Stock</th>
@@ -1054,48 +1056,64 @@ export default function AddProduct() {
                       </thead>
                       <tbody>
                         {variants.map((v) => (
-                          <tr key={v.id} className="border-b border-border hover:bg-secondary/20 transition">
-                            {editingVariantId === v.id ? (
-                              <>
-                                <td className="py-2 px-3 font-medium">{v.label}</td>
-                                <td className="py-2 px-3">
-                                  <Input name="sku" value={editVariantData.sku} onChange={handleVariantFieldChange} className="h-8 text-xs" />
-                                </td>
-                                <td className="py-2 px-3">
-                                  <Input name="price" type="number" value={editVariantData.price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
-                                </td>
-                                <td className="py-2 px-3">
-                                  <Input name="offer_price" type="number" value={editVariantData.offer_price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
-                                </td>
-                                <td className="py-2 px-3">
-                                  <Input name="stock" type="number" value={editVariantData.stock} onChange={handleVariantFieldChange} className="h-8 text-xs w-20" />
-                                </td>
-                                <td className="py-2 px-3">
-                                  <div className="flex gap-1">
-                                    <Button size="icon" variant="ghost" className="h-8 w-8 text-green-600" onClick={() => handleSaveVariant(v.id)}>
-                                      <Check className="w-4 h-4" />
+                          <Fragment key={v.id}>
+                            <tr className="border-b border-border/50 hover:bg-secondary/20 transition">
+                              {editingVariantId === v.id ? (
+                                <>
+                                  <td className="py-2 px-3 font-medium">{v.label}</td>
+                                  <td className="py-2 px-3">
+                                    <Input name="price" type="number" value={editVariantData.price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
+                                  </td>
+                                  <td className="py-2 px-3">
+                                    <Input name="offer_price" type="number" value={editVariantData.offer_price} onChange={handleVariantFieldChange} className="h-8 text-xs w-24" />
+                                  </td>
+                                  <td className="py-2 px-3">
+                                    <Input name="stock" type="number" value={editVariantData.stock} onChange={handleVariantFieldChange} className="h-8 text-xs w-20" />
+                                  </td>
+                                  <td className="py-2 px-3">
+                                    <div className="flex gap-1">
+                                      <Button size="icon" variant="ghost" className="h-8 w-8 text-green-600" onClick={() => handleSaveVariant(v.id)}>
+                                        <Check className="w-4 h-4" />
+                                      </Button>
+                                      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancelEditVariant}>
+                                        <X className="w-4 h-4" />
+                                      </Button>
+                                    </div>
+                                  </td>
+                                </>
+                              ) : (
+                                <>
+                                  <td className="py-2 px-3 font-medium">{v.label}</td>
+                                  <td className="py-2 px-3">₹{v.price || "-"}</td>
+                                  <td className="py-2 px-3">₹{v.offer_price || "-"}</td>
+                                  <td className="py-2 px-3">{v.stock ?? "-"}</td>
+                                  <td className="py-2 px-3">
+                                    <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => handleEditVariant(v)}>
+                                      Edit
                                     </Button>
-                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancelEditVariant}>
-                                      <X className="w-4 h-4" />
-                                    </Button>
-                                  </div>
-                                </td>
-                              </>
-                            ) : (
-                              <>
-                                <td className="py-2 px-3 font-medium">{v.label}</td>
-                                <td className="py-2 px-3 font-mono text-xs">{v.sku || "-"}</td>
-                                <td className="py-2 px-3">₹{v.price || "-"}</td>
-                                <td className="py-2 px-3">₹{v.offer_price || "-"}</td>
-                                <td className="py-2 px-3">{v.stock ?? "-"}</td>
-                                <td className="py-2 px-3">
-                                  <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => handleEditVariant(v)}>
-                                    Edit
-                                  </Button>
-                                </td>
-                              </>
-                            )}
-                          </tr>
+                                  </td>
+                                </>
+                              )}
+                            </tr>
+                            <tr className="border-b border-border hover:bg-secondary/10">
+                              <td colSpan={5} className="py-2 px-3">
+                                <div className="flex items-center gap-3">
+                                  <span className="text-xs font-medium text-muted-foreground shrink-0 w-10">SKU</span>
+                                  {editingVariantId === v.id ? (
+                                    <Input
+                                      name="sku"
+                                      value={editVariantData.sku}
+                                      onChange={handleVariantFieldChange}
+                                      placeholder="Enter SKU"
+                                      className="h-8 text-xs flex-1"
+                                    />
+                                  ) : (
+                                    <span className="text-xs font-mono text-foreground/80 flex-1">{v.sku || "—"}</span>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          </Fragment>
                         ))}
                       </tbody>
                     </table>

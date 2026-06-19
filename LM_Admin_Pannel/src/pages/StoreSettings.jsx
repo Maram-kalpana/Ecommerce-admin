@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Save, Send, Link } from "lucide-react";
+import { Loader2, Save, Send, Link, Upload, ImageIcon } from "lucide-react";
 import { resolveImageUrl } from "@/components/AboutUsPageBuilder";
+import { useStoreBranding } from "@/contexts/StoreBrandingContext";
 import {
   getStoreInformation,
   updateStoreInformation,
@@ -76,13 +77,10 @@ const EMPTY_INTEGRATIONS = {
   razorpay_key_secret: "",
   razorpay_enabled: false,
 
-  // Stripe
-  stripe_publishable_key: "",
-  stripe_secret_key: "",
-  stripe_enabled: false,
-
-  // COD
-  cod_enabled: false,
+  // WhatsApp
+  whatsapp_enabled: false,
+  whatsapp_api_key: "",
+  whatsapp_phone_number: "",
 
   // Shiprocket
   shiprocket_email: "",
@@ -94,7 +92,6 @@ const EMPTY_INTEGRATIONS = {
   refund_enabled: false,
   refund_auto: false,
   refund_days: "7",
-  refund_notes: "",
 
   // Email Settings
   smtp_host: "",
@@ -102,43 +99,53 @@ const EMPTY_INTEGRATIONS = {
   smtp_username: "",
   smtp_password: "",
   sender_email: "",
-
-  // SMS Settings
-  sms_provider: "",
-  sms_api_key: "",
-  sms_sender_id: "",
 };
 
 function Field({ label, children, className = "" }) {
   return (
     <div className={className}>
       <Label className="text-sm font-medium">{label}</Label>
-      <div className="mt-1.5">{children}</div>
+      <div className="mt-1">{children}</div>
     </div>
   );
 }
 
-function ImageUploadField({ label, value, onUpload, uploading }) {
+function ImageUploadField({ label, value, onUpload, uploading, variant = "logo" }) {
+  const previewUrl = value ? resolveImageUrl(value) : null;
+  const isBanner = variant === "banner";
+
   return (
     <Field label={label}>
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          type="file"
-          accept="image/*"
-          disabled={uploading}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) onUpload(file);
-            e.target.value = "";
-          }}
-        />
-        {value && (
-          <img
-            src={resolveImageUrl(value)}
-            alt={label}
-            className="h-16 w-24 object-cover rounded border border-border"
+      <div className="rounded-lg border border-border bg-secondary/10 p-3 space-y-3 h-full">
+        <div
+          className={`relative overflow-hidden rounded-md border border-border bg-muted flex items-center justify-center ${
+            isBanner ? "h-24 w-full" : "h-24 w-24"
+          }`}
+        >
+          {previewUrl ? (
+            <img src={previewUrl} alt={label} className="w-full h-full object-cover" />
+          ) : (
+            <div className="flex flex-col items-center gap-1 text-muted-foreground">
+              <ImageIcon className="w-5 h-5" />
+              <span className="text-[10px]">No image</span>
+            </div>
+          )}
+        </div>
+        <label className="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:border-primary/50 hover:bg-secondary/30 transition text-xs text-muted-foreground">
+          <Upload className="w-3.5 h-3.5" />
+          {uploading ? "Uploading..." : "Choose file"}
+          <input
+            type="file"
+            accept="image/*"
+            disabled={uploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onUpload(file);
+              e.target.value = "";
+            }}
+            className="hidden"
           />
-        )}
+        </label>
       </div>
     </Field>
   );
@@ -151,6 +158,7 @@ export default function StoreSettings() {
   const [visitedTabs, setVisitedTabs] = useState(() => new Set([activeTab]));
   const [dirtyTabs, setDirtyTabs] = useState({});
   const queryClient = useQueryClient();
+  const { refreshBranding } = useStoreBranding();
 
   const [storeInfo, setStoreInfo] = useState(EMPTY_STORE);
   const [integrations, setIntegrations] = useState(EMPTY_INTEGRATIONS);
@@ -235,6 +243,8 @@ export default function StoreSettings() {
       storeInitialized.current = true;
       markClean("store-information");
       queryClient.invalidateQueries({ queryKey: ["settings", "store-information"] });
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
+      refreshBranding();
       toast.success("Store information saved successfully!");
     },
     onError: (err) => toast.error(err.response?.data?.message || "Failed to save store information"),
@@ -365,8 +375,8 @@ export default function StoreSettings() {
                   <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                 </div>
               ) : (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <Field label="Company Name">
                       <Input
                         value={storeInfo.companyName}
@@ -506,17 +516,21 @@ export default function StoreSettings() {
                         onChange={(e) => updateStoreField("postalCode", e.target.value)}
                       />
                     </Field>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
                     <ImageUploadField
-                      label="Store Logo Upload"
+                      label="Store Logo"
                       value={storeInfo.storeLogo}
                       uploading={logoUploading}
                       onUpload={handleLogoUpload}
+                      variant="logo"
                     />
                     <ImageUploadField
-                      label="Store Banner Upload"
+                      label="Store Banner"
                       value={storeInfo.storeBanner}
                       uploading={bannerUploading}
                       onUpload={handleBannerUpload}
+                      variant="banner"
                     />
                   </div>
                   <Button
@@ -583,55 +597,47 @@ export default function StoreSettings() {
                           </div>
                         </CardContent>
                       </Card>
+                    </div>
+                  </div>
 
-                      {/* Stripe */}
-                      <Card className="border border-border/60">
-                        <CardHeader className="py-4">
-                          <div className="flex items-center justify-between">
-                            <CardTitle className="text-sm font-semibold">Stripe Integration</CardTitle>
-                            <Switch
-                              checked={integrations.stripe_enabled === true || integrations.stripe_enabled === "true"}
-                              onCheckedChange={(val) => updateIntegrationField("stripe_enabled", val)}
-                            />
-                          </div>
-                        </CardHeader>
-                        <CardContent className="space-y-3 py-2">
+                  {/* WHATSAPP */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">WhatsApp Integration</h3>
+                    <Card className="border border-border/60">
+                      <CardHeader className="py-4 flex flex-row items-center justify-between">
+                        <div>
+                          <CardTitle className="text-sm font-semibold">WhatsApp Business API</CardTitle>
+                          <CardDescription className="text-xs mt-0.5">Send order updates and notifications via WhatsApp</CardDescription>
+                        </div>
+                        <Switch
+                          checked={integrations.whatsapp_enabled === true || integrations.whatsapp_enabled === "true"}
+                          onCheckedChange={(val) => updateIntegrationField("whatsapp_enabled", val)}
+                        />
+                      </CardHeader>
+                      <CardContent className="space-y-3 py-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <Label className="text-xs font-medium">Publishable Key</Label>
-                            <Input
-                              value={integrations.stripe_publishable_key}
-                              onChange={(e) => updateIntegrationField("stripe_publishable_key", e.target.value)}
-                              placeholder="pk_test_..."
-                              disabled={!(integrations.stripe_enabled === true || integrations.stripe_enabled === "true")}
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-xs font-medium">Secret Key</Label>
+                            <Label className="text-xs font-medium">API Key / Access Token</Label>
                             <Input
                               type="password"
-                              value={integrations.stripe_secret_key}
-                              onChange={(e) => updateIntegrationField("stripe_secret_key", e.target.value)}
-                              placeholder="sk_test_..."
-                              disabled={!(integrations.stripe_enabled === true || integrations.stripe_enabled === "true")}
+                              value={integrations.whatsapp_api_key}
+                              onChange={(e) => updateIntegrationField("whatsapp_api_key", e.target.value)}
+                              placeholder="••••••••••••••••"
+                              disabled={!(integrations.whatsapp_enabled === true || integrations.whatsapp_enabled === "true")}
                             />
                           </div>
-                        </CardContent>
-                      </Card>
-
-                      {/* COD */}
-                      <Card className="border border-border/60 md:col-span-2">
-                        <CardContent className="py-4 flex items-center justify-between">
                           <div>
-                            <CardTitle className="text-sm font-semibold">Cash on Delivery (COD)</CardTitle>
-                            <CardDescription className="text-xs mt-0.5">Allow customers to pay upon receiving their shipment</CardDescription>
+                            <Label className="text-xs font-medium">Phone Number ID</Label>
+                            <Input
+                              value={integrations.whatsapp_phone_number}
+                              onChange={(e) => updateIntegrationField("whatsapp_phone_number", e.target.value)}
+                              placeholder="+91 9876543210"
+                              disabled={!(integrations.whatsapp_enabled === true || integrations.whatsapp_enabled === "true")}
+                            />
                           </div>
-                          <Switch
-                            checked={integrations.cod_enabled === true || integrations.cod_enabled === "true"}
-                            onCheckedChange={(val) => updateIntegrationField("cod_enabled", val)}
-                          />
-                        </CardContent>
-                      </Card>
-                    </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
 
                   {/* SHIPROCKET */}
@@ -730,16 +736,6 @@ export default function StoreSettings() {
                           disabled={!(integrations.refund_enabled === true || integrations.refund_enabled === "true")}
                         />
                       </div>
-                      <div className="md:col-span-2">
-                        <Label className="text-xs font-medium">Refund Notes / Policy terms</Label>
-                        <Textarea
-                          value={integrations.refund_notes}
-                          onChange={(e) => updateIntegrationField("refund_notes", e.target.value)}
-                          placeholder="Items must be unused and in original packaging..."
-                          rows={2}
-                          disabled={!(integrations.refund_enabled === true || integrations.refund_enabled === "true")}
-                        />
-                      </div>
                     </div>
                   </div>
 
@@ -805,38 +801,6 @@ export default function StoreSettings() {
                         </div>
                       </CardContent>
                     </Card>
-                  </div>
-
-                  {/* SMS SETTINGS */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-bold border-b pb-2 text-foreground">SMS Settings</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <Label className="text-xs font-medium">SMS Provider</Label>
-                        <Input
-                          value={integrations.sms_provider}
-                          onChange={(e) => updateIntegrationField("sms_provider", e.target.value)}
-                          placeholder="e.g. Twilio, Gupshup"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs font-medium">API Key</Label>
-                        <Input
-                          type="password"
-                          value={integrations.sms_api_key}
-                          onChange={(e) => updateIntegrationField("sms_api_key", e.target.value)}
-                          placeholder="••••••••••••••••"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs font-medium">Sender ID</Label>
-                        <Input
-                          value={integrations.sms_sender_id}
-                          onChange={(e) => updateIntegrationField("sms_sender_id", e.target.value)}
-                          placeholder="LMSMALL"
-                        />
-                      </div>
-                    </div>
                   </div>
 
                   {/* Save Button */}

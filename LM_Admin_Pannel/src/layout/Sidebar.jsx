@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { getSettings } from "@/services/settingsService";
 import { getProfile } from "@/services/authService";
+import { useStoreBranding } from "@/contexts/StoreBrandingContext";
 
 const navGroups = [
   {
@@ -45,8 +45,8 @@ const navGroups = [
       { label: "Orders", icon: ShoppingCart, path: "/orders" },
       { label: "Customers", icon: Users, path: "/customers" },
       { label: "Offers / Coupons", icon: Tag, path: "/offers" },
-      { label: "Gallery / Banners", icon: Image, path: "/gallery" },
-      { label: "Conditions", icon: FileText, path: "/conditions" },
+      { label: "Banners", icon: Image, path: "/gallery" },
+      { label: "Pages", icon: FileText, path: "/conditions" },
     ],
   },
    {
@@ -155,24 +155,14 @@ function SidebarGroup({ group, collapsed, isOpen, onToggle }) {
 export function Sidebar() {
   const { collapsed, setCollapsed } = useSidebar();
   const location = useLocation();
+  const { logoUrl, storeName, logoSize } = useStoreBranding();
 
-  const { data: settingsData } = useQuery({
-    queryKey: ["settings"],
-    queryFn: () => getSettings().then((r) => r.data?.settings || {}),
-    staleTime: 300000,
-  });
   const { data: adminProfile } = useQuery({
     queryKey: ["adminProfile"],
     queryFn: () => getProfile().then((r) => r.data || {}),
     staleTime: 300000,
   });
 
-  const storeSettings = settingsData?.store || {};
-  const store = {
-    storeName: storeSettings?.storeName?.value ?? "",
-    logoUrl: storeSettings?.logoUrl?.value ?? "",
-    logoSize: storeSettings?.logoSize?.value ?? 36,
-  };
   const admin = {
     name: adminProfile?.name ?? "",
     email: adminProfile?.email ?? "",
@@ -193,8 +183,6 @@ export function Sidebar() {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   };
 
-  const logoSize = store.logoSize || 36;
-
   return (
     <aside
       className={`fixed left-0 top-0 z-40 h-screen flex flex-col bg-card border-r border-border transition-all duration-300 ${
@@ -202,10 +190,10 @@ export function Sidebar() {
       }`}
     >
       <div className="h-16 flex items-center px-5 border-b border-border gap-3 shrink-0">
-        {store.logoUrl ? (
+        {logoUrl ? (
           <img
-            src={store.logoUrl}
-            alt={store.storeName}
+            src={logoUrl}
+            alt={storeName}
             style={{ width: logoSize, height: logoSize }}
             className="rounded-lg object-contain shrink-0"
           />
@@ -220,7 +208,7 @@ export function Sidebar() {
         {!collapsed && (
           <div className="min-w-0">
             <span className="font-heading font-bold text-base text-foreground tracking-tight block truncate">
-              {store.storeName || "LM Shopping Mall"}
+              {storeName || "LM Shopping Mall"}
             </span>
             <span className="text-[10px] text-muted-foreground">Admin Panel</span>
           </div>

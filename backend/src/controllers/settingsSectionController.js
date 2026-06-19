@@ -130,6 +130,8 @@ export const updateStoreInformation = async (req, res) => {
   try {
     const data = { ...STORE_DEFAULTS, ...req.body };
     await saveGroupFlat("store_information", data);
+    if (data.storeLogo) await upsertSetting("store", "logoUrl", data.storeLogo);
+    if (data.companyName) await upsertSetting("store", "storeName", data.companyName);
     return successResponse(res, data, "Store information saved successfully");
   } catch (error) {
     logger.error("Update store information error:", error);

@@ -16,6 +16,7 @@ import {
 } from "@/contexts/UICustomizationContext";
 import { getProfile, updateProfile, changePassword } from "@/services/authService";
 import { getSettings, updateSettingsGroup } from "@/services/settingsService";
+import { useStoreBranding } from "@/contexts/StoreBrandingContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,6 +37,7 @@ export default function AdminSettings() {
   const { isDark, toggle } = useTheme();
   const ui = useUICustomization();
   const queryClient = useQueryClient();
+  const { refreshBranding } = useStoreBranding();
 
   const [admin, setAdmin] = useState({ name: "", email: "", phone: "" });
   const [passwords, setPasswords] = useState({
@@ -116,6 +118,7 @@ export default function AdminSettings() {
     mutationFn: (size) => updateSettingsGroup("store", { logoSize: size }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["settings"] });
+      refreshBranding();
       toast.success("Logo size saved!");
     },
     onError: (err) => {
@@ -173,7 +176,7 @@ export default function AdminSettings() {
   };
 
   return (
-    <div className="p-6 max-w-[1600px] mx-auto space-y-6">
+    <div className="p-6 max-w-[1200px] mx-auto space-y-4">
       <div>
         <h1 className="text-2xl font-heading font-bold text-foreground">Admin Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -181,16 +184,16 @@ export default function AdminSettings() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
-        <nav className="space-y-1">
+      <div className="border-b border-border">
+        <nav className="flex flex-wrap gap-0 -mb-px">
           {adminSections.map((s) => (
             <button
               key={s.id}
               onClick={() => selectSection(s.id)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition ${
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap ${
                 activeSection === s.id
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-secondary"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
               }`}
             >
               <s.icon className="w-4 h-4" />
@@ -198,13 +201,14 @@ export default function AdminSettings() {
             </button>
           ))}
         </nav>
+      </div>
 
-        <motion.div
-          key={activeSection}
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="bg-card rounded-xl border border-border p-6 space-y-6"
-        >
+      <motion.div
+        key={activeSection}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-card rounded-xl border border-border p-5 md:p-6 max-w-4xl"
+      >
           {activeSection === "profile" && (
             <>
               <h2 className="font-heading font-semibold text-lg text-foreground">Admin Profile</h2>
@@ -244,8 +248,8 @@ export default function AdminSettings() {
 
           {activeSection === "appearance" && (
             <>
-              <h2 className="font-heading font-semibold text-lg text-foreground">Appearance</h2>
-              <div className="space-y-8">
+              <h2 className="font-heading font-semibold text-lg text-foreground mb-4">Appearance</h2>
+              <div className="space-y-6">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground mb-3">Theme Mode</h3>
                   <div className="flex gap-3">
@@ -442,7 +446,6 @@ export default function AdminSettings() {
             </>
           )}
         </motion.div>
-      </div>
     </div>
   );
 }
